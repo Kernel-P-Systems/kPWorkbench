@@ -1,0 +1,33 @@
+/* Translated from HAM_CYCLE_CDC2.pli: Hamiltonian cycle solver with membrane division, 3 nodes and 3 edges (no cycle, answer no) */
+#define n = 3, t = 13
+
+type Env {}
+
+type Skin {
+	max {
+		c_$k$ -> c_$k+1$ . : 0 <= k <= t-1
+	}
+	choice { <done : ok -> yes (Env), done . }
+	choice { <done : c_$t$ -> no (Env) . }
+}
+
+type Cell {
+	choice {
+		e_$i$_$j$_$k$ -> [ch_$i$_$j$_$k$, p_$k$][sharp] . : 1 <= i <= n, 1 <= j <= n, 1 <= k <= n
+	}
+	max {
+		s0 -> s1 .
+		ch_$i$_$j$_$k$, ch_$i$_$jp$_$kp$ -> bad . : 1 <= i <= n, 1 <= j <= n, 1 <= jp <= n, 1 <= k <= n, 1 <= kp <= n, j < jp
+		ch_$i$_$j$_$k$, ch_$i$_$j$_$kp$ -> bad . : 1 <= i <= n, 1 <= j <= n, 1 <= k <= n, 1 <= kp <= n, k < kp
+		ch_$i$_$j$_$k$, ch_$ip$_$j$_$kp$ -> bad . : 1 <= i <= n, 1 <= ip <= n, 1 <= j <= n, 1 <= k <= n, 1 <= kp <= n, i < ip
+		ch_$i$_$j$_$k$, ch_$ip$_$jp$_$k$ -> bad . : 1 <= i <= n, 1 <= ip <= n, 1 <= j <= n, 1 <= jp <= n, 1 <= k <= n, i < ip
+		ch_$i$_$j$_$k$, ch_$ip$_$jp$_$k+1$ -> bad . : 1 <= i <= n, 1 <= ip <= n, 1 <= j <= n, 1 <= jp <= n, 1 <= k <= n-1, j < ip
+		ch_$i$_$j$_$k$, ch_$ip$_$jp$_$k+1$ -> bad . : 1 <= i <= n, 1 <= ip <= n, 1 <= j <= n, 1 <= jp <= n, 1 <= k <= n-1, j > ip
+		<bad & >=p_1 & >=p_2 & >=p_3 : s1 -> ok (Skin) .
+	}
+}
+
+env {} (Env) .
+m1 {c_0} (Skin) .
+m2 {s0, e_1_2_1, e_1_2_2, e_1_2_3, e_3_1_1, e_3_1_2, e_3_1_3, e_3_2_1, e_3_2_2, e_3_2_3} (Cell) .
+env - m1 - m2 .

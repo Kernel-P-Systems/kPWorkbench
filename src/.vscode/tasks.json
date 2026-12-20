@@ -1,0 +1,84 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build kpw",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/kpw/kpw.csproj", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build KPLinguaPreprocessing",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/KPLinguaPreprocessing/KPLinguaPreprocessing.csproj", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build SpikingNeuralPreprocessing",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/SpikingNeuralPreprocessing/SpikingNeuralPreprocessing.csproj", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build solution",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/kPWorkbench.sln", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "run kpw",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "${workspaceFolder}/kpw/kpw.csproj", "--", "${input:appArgs}"],
+      "group": "none",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "run KPLinguaPreprocessing",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "${workspaceFolder}/KPLinguaPreprocessing/KPLinguaPreprocessing.csproj", "--", "${input:appArgs}"],
+      "group": "none",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "run SpikingNeuralPreprocessing",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "${workspaceFolder}/SpikingNeuralPreprocessing/SpikingNeuralPreprocessing.csproj", "--", "${input:appArgs}"],
+      "group": "none",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "test",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["test", "${workspaceFolder}/KPLinguaPreprocessingTests/KPLinguaPreprocessingTests.csproj"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "clean solution",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["clean", "${workspaceFolder}/kPWorkbench.sln"],
+      "problemMatcher": "$msCompile"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "appArgs",
+      "type": "promptString",
+      "description": "Command-line arguments for the program",
+      "default": "--help"
+    }
+  ]
+}

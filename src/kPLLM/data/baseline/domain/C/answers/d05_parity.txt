@@ -1,0 +1,26 @@
+```
+type In {
+  max {
+    p -> p (Res) .
+  }
+}
+
+type Res {
+  max {
+    p, p -> even .
+  }
+  choice {
+    p -> odd .
+  }
+}
+
+in1 {11p} (In) .
+r1 {} (Res) .
+
+in1 - r1 .
+
+in2 {8p} (In) .
+r2 {} (Res) .
+
+in2 - r2 .
+```

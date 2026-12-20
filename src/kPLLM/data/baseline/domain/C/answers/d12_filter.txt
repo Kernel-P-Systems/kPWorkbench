@@ -1,0 +1,19 @@
+```
+type Filter {
+  max {
+    b -> b (Out) .
+    c -> c (Out) .
+  }
+  choice {
+    a -> {} .
+  }
+}
+
+type Out {
+}
+
+inp {4a, 6b, 5c} (Filter) .
+out {} (Out) .
+
+inp - out .
+```

@@ -1,0 +1,14 @@
+```kplt
+#define n = 4
+
+type Worker {
+  choice {
+    >=2u : 2u -> p .
+  }
+}
+
+k_1 {u} (Worker) .
+k_2 {u, u} (Worker) .
+k_3 {u, u, u} (Worker) .
+k_4 {u, u, u, u} (Worker) .
+```

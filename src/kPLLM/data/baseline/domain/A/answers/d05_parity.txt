@@ -1,0 +1,35 @@
+```
+type In1 {
+  max {
+    a, a -> {} .
+  }
+  max {
+    =a: a -> odd (R1) .
+    !a: c -> even (R1) .
+  }
+}
+
+type In2 {
+  max {
+    a, a -> {} .
+  }
+  max {
+    =a: a -> odd (R2) .
+    !a: c -> even (R2) .
+  }
+}
+
+type R1 {
+}
+
+type R2 {
+}
+
+in1 {11a, c} (In1) .
+in2 {8a, c} (In2) .
+r1 {} (R1) .
+r2 {} (R2) .
+
+in1 - r1 .
+in2 - r2 .
+```

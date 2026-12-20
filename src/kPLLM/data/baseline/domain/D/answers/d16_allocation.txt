@@ -1,0 +1,24 @@
+```kpl
+type PoolType {
+  choice { tok -> tok (W1) . }
+  choice { tok -> tok (W1) . }
+  choice { tok -> tok (W1) . }
+  choice { tok -> tok (W2) . }
+  choice { tok -> tok (W2) . }
+  choice { tok -> tok (W2) . }
+  choice { tok -> tok (W2) . }
+}
+
+type W1 {
+}
+
+type W2 {
+}
+
+pool {7tok} (PoolType) .
+w1 {} (W1) .
+w2 {} (W2) .
+
+pool - w1 .
+pool - w2 .
+```

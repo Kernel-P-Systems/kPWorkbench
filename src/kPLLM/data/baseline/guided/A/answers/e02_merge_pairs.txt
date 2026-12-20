@@ -1,0 +1,9 @@
+```
+type Merge {
+  max {
+    2a -> c .
+  }
+}
+
+m {7a} (Merge) .
+```

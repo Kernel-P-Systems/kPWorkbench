@@ -1,0 +1,21 @@
+type Src {
+  max {
+    x -> x (Process).
+  }
+}
+
+type Process {
+  max {
+    x -> 2y (Dst).
+  }
+}
+
+type Dst {
+}
+
+src {5x} (Src).
+process {} (Process).
+dst {} (Dst).
+
+src - process.
+process - dst.

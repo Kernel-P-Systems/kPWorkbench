@@ -121,9 +121,62 @@ a_0 -> a_0 (Add) .
 a_1 -> a_1 (Add) .
 a_2 -> a_2 (Add) .
 a_3 -> a_3 (Add) .
-termA {a_0,a_1,a_2,a_3} (Term) .
+termA {a_0, a_1, a_2, a_3} (Term) .
 ".Trim();
             Assert.AreEqual(Normalize(expected), Normalize(output));
+        }
+
+        [TestMethod]
+        public void Execute_ShouldSubstituteDefinedConstantOnLineWithoutIterator()
+        {
+            string input = @"
+#define n = 5
+type Col {
+  max {
+    $n$a -> done .
+  }
+}
+";
+            var tempInput = Path.GetTempFileName();
+            File.WriteAllText(tempInput, input.Trim());
+
+            string output = File.ReadAllText(parser.Execute(tempInput));
+
+            Assert.AreEqual(NormalizeLogicalGuards("type Col { max { 5a -> done . } }"), NormalizeLogicalGuards(output));
+        }
+
+        [TestMethod]
+        public void Execute_ShouldSubstituteConstantInGuardAndExpression()
+        {
+            string input = "#define limit = 4\n>=$limit$a : $limit$a -> $limit+1$ok .";
+            var tempInput = Path.GetTempFileName();
+            File.WriteAllText(tempInput, input);
+
+            string output = File.ReadAllText(parser.Execute(tempInput));
+
+            Assert.AreEqual(">=4a : 4a -> 5ok .", NormalizeLogicalGuards(output));
+        }
+
+        [TestMethod]
+        public void Execute_ShouldFailOnCircularInclude()
+        {
+            string file = Path.Combine(Directory.CreateTempSubdirectory().FullName, "loop.kplt");
+            File.WriteAllText(file, "#include \"loop.kplt\"");
+
+            var exception = Assert.ThrowsException<Exception>(() => parser.Execute(file));
+
+            StringAssert.Contains(exception.Message, "Circular #include");
+        }
+
+        [TestMethod]
+        public void Execute_ShouldAcceptConstantAsGuardIteratorBound()
+        {
+            var tempInput = Path.GetTempFileName();
+            File.WriteAllText(tempInput, "#define n = 3\n@|,=b$i$ : 0<=i<=n@ : a -> c .");
+
+            string output = File.ReadAllText(parser.Execute(tempInput));
+
+            Assert.AreEqual("=b0 | =b1 | =b2 | =b3 : a -> c .", NormalizeLogicalGuards(output));
         }
 
         [TestMethod]

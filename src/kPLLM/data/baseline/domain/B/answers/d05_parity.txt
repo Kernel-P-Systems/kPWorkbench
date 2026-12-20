@@ -1,0 +1,18 @@
+```kpl
+type In {
+  2a -> {} .
+}
+
+type Out {}
+
+in1 {11a} (In) .
+in2 {8a} (In) .
+r1 {} (Out) .
+r2 {} (Out) .
+
+in1 - r1 .
+in2 - r2 .
+
+in1 { a -> odd (Out) . }
+in2 { a -> even (Out) . }
+```

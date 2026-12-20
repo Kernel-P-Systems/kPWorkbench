@@ -1,0 +1,13 @@
+```kpl
+type Pub {
+  m -> m (Sub), m (Sub) .
+}
+
+type Sub {}
+
+pub {4m} (Pub) .
+s1 {} (Sub) .
+s2 {} (Sub) .
+
+pub - s1, s2 .
+```

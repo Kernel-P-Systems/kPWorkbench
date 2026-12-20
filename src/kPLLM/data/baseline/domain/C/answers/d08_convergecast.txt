@@ -1,0 +1,31 @@
+```
+type Leaf {
+  max {
+    v -> v (Parent) .
+  }
+}
+
+type Node {
+  max {
+    v -> v (Parent) .
+  }
+}
+
+type Root {
+}
+
+r {} (Root) .
+a1 {} (Node) .
+a2 {} (Node) .
+l1 {2v} (Leaf) .
+l2 {2v} (Leaf) .
+l3 {2v} (Leaf) .
+l4 {2v} (Leaf) .
+
+a1 - r .
+a2 - r .
+l1 - a1 .
+l2 - a1 .
+l3 - a2 .
+l4 - a2 .
+```

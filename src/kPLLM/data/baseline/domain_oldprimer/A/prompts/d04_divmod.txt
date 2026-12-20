@@ -1,0 +1,217 @@
+You write kP-Lingua models for kernel P systems from user requests.
+
+Language reference:
+# kP-Lingua primer
+
+kP-Lingua describes a kernel P (kP) system: a set of typed compartments (membranes) holding multisets of objects, rewriting rules, and links between compartments.
+
+## Statements
+
+A kP-Lingua file is a sequence of three statement kinds.
+
+1. Type definition: `type T { ...rules... }`. A type holds the rules shared by every compartment instance of that type. `type T {}` is a type without rules.
+2. Instance: `name {multiset} (T) .` creates a compartment `name` of type `T` with an initial multiset. `{}` is the empty multiset. Several instances may be comma-separated before the final `.`.
+3. Link: `a - b .` connects instances (chains like `a - b - c .` are allowed). `* (T)` as an operand stands for every instance of type `T`. An operand may also declare an instance inline: `NC1 - NC3 {} (C3) .`
+
+## Multisets
+
+Objects are identifiers; a multiplicity prefix is an integer: `3a` means three copies of `a`. Elements are comma-separated: `a, 2b, c`. In targeted positions on a rule's right-hand side, `{a, b} (T)` or `a (T)` sends objects to a linked compartment of type `T`; without a target the objects stay in the compartment.
+
+## Rules and execution strategies
+
+A rule is `[guard :] lhs -> rhs .`
+
+Right-hand sides:
+- `{}` empty (objects consumed)
+- `a, 2b (T), c` multisets, optionally targeted
+- `[x, y] (T) [z] (T)` membrane division into several new compartments
+- `#` dissolution of the compartment
+- `- (T)` creates a link to type `T`, `\- (T)` destroys it
+
+Guards are relational operators (`=`, `>=`, `<=`, `>`, `<`, `!=`) followed by a multiset, e.g. `>=3a`, `=b & <c`; `!a` means `a` is absent. Operands combine with `&` (and) and `|` (or); parentheses group.
+
+A type's rules are grouped into execution strategy blocks, applied in order:
+- plain rules (no block): sequence, applied one after another
+- `choice { ... }`: one applicable rule is chosen non-deterministically
+- `max { ... }`: applicable rules are applied maximally in parallel
+- `arbitrary { ... }`: any number of applicable rules is applied
+
+## Simulation semantics (kpw)
+
+- In one step each compartment applies its blocks in the order written, and each block sees the changes made by the blocks before it. Objects sent to other compartments arrive at the end of the step.
+- Plain rules (outside any block) are each applied at most once per step, in order. A plain rule that is not applicable also stops the plain rules after it, so wrap rules that must work independently in `max` or `choice` blocks.
+- `max` re-checks the guard after every application: `>=3a : 3a -> c` on 7 `a` gives 2 `c` and 1 `a`. `choice` applies one applicable rule once per step.
+- A rule whose target is a type picks a random linked compartment of that type each time it is applied. Use distinct types when delivery must be deterministic. `Seed=N` with N>0 makes a run reproducible; `Seed=0` is random.
+- A right-hand side may mix kept and targeted objects: `done, ack (Pr)` keeps `done` and sends `ack` to type `Pr`. Link creation `- (T)`, link destruction `\- (T)`, dissolution `#` and division must be the whole right-hand side.
+- Multisets are comma-separated on both sides of a rule: `a, b -> c`, never `a b -> c`.
+- Dissolution removes the compartment's links and discards its remaining objects; they are not passed to a parent.
+- Division `a -> [b][c] .` replaces the compartment by two new compartments of the same type, unnamed, each receiving a copy of the objects left unconsumed plus its own products. Division ends that compartment's step: only the blocks written before the division block run in that step.
+
+## Comments
+
+`/* ... */` and `// ...`.
+
+## Template extension (`.kplt`)
+
+A `.kplt` file is kP-Lingua with a preprocessing layer that expands to plain `.kpl`.
+- `#define n = 10, m = 2` declares integer constants (comma or space separated).
+- `$expr$` inside an identifier or multiplicity is replaced by the value of an integer expression over the constants and index variables, e.g. `a_$i+1$`, `=$k*100+1$a`.
+- A trailing `: 1<=i<=n, 1<=j<=n, i<j` after a rule, instance, or link repeats it for every index combination satisfying the constraints.
+- `@a_$i$:0<=i<=bits@` inside a multiset expands to the multiset `a_0, a_1, ..., a_bits`.
+- Layout pitfalls: everything after a rule's `: range` to the end of the line is read as the range, so put each indexed rule on its own line and never write `max { a_$i$ -> b . : 1<=i<=n }` on one line. An instance line can contain `@...@` iterators and plain objects, but not a `$expr$` index next to an iterator; use a second iterator for those objects.
+- `.kpl` is the fully expanded form: no `#define`, no `$...$`, no index constraints.
+
+
+Rules:
+- Reply with exactly one fenced code block holding the complete model, and nothing else.
+- Write plain kP-Lingua (.kpl) unless the request asks for a parameterised template; then use the template extension (.kplt).
+- Do not use #include.
+- A model needs type definitions, at least one instance with an initial multiset, and links between instances that must communicate.
+- Follow the style of the examples. Do not invent syntax that is in neither the reference nor the examples.
+
+=====
+
+Example 1 request: Write a kP-Lingua template (.kplt) of a tissue P system with cell division solving SAT, with `#define n = 2, m = 2` (n variables, m clauses).
+Types:
+- `Env`: no rules.
+- `C1`, one `max` block: `e_$i$ -> e_$i+1$` for 1<=i<=3*n+n*m+2*m+2; `ok, q, yes -> yes (Env)`; `e_$3*n+n*m+2*m+3$, q, no -> no (Env)`.
+- `W`: a `choice` block with `a_$i$ -> [T_$i$] [F_$i$]` for 1<=i<=n; and a `max` block with: `b_$i$ -> b_$i+1$` (n+1<=i<=3*n+m); `d_$i$ -> d_$i+1$` (n+1<=i<=3*n+n*m+m); `c_$n+1$, T_$i$ -> c_$n+1$, T_$i$_1` and `c_$n+1$, F_$i$ -> c_$n+1$, F_$i$_1` (1<=i<=n); `T_$i$_$j$ -> t_$i$, T_$i$_$j+1$` and `F_$i$_$j$ -> f_$i$, F_$i$_$j+1$` (1<=i<=n, 1<=j<=m); `b_$3*n+m+1$, t_$i$, s_$i$_$j$ -> b_$3*n+m+1$, r_$j$` and `b_$3*n+m+1$, f_$i$, sp_$i$_$j$ -> b_$3*n+m+1$, r_$j$` (1<=i<=n, 1<=j<=m); `d_$3*n+n*m+m+j$, r_$j$ -> d_$3*n+n*m+m+j+1$` (1<=j<=m); `d_$3*n+n*m+2*m+1$ -> ok (C1)`.
+Instances: `env {} (Env)`; `c1 {q, yes, no, e_1} (C1)`; `w {@a_$i$:1<=i<=n@, @b_$i$:n+1<=i<=n+1@, @c_$i$:n+1<=i<=n+1@, @d_$i$:n+1<=i<=n+1@, s_1_1, sp_2_1, sp_1_2, s_2_2} (W)`. Links: env - c1; env - w; c1 - w.
+Example 1 model (kplt):
+```
+/* Translated from sat_tissue_cell_division0.pli: SAT solved by a tissue P system with cell division (n=2 variables, m=2 clauses) */
+#define n = 2, m = 2
+
+type Env { }
+
+type C1 {
+    max {
+        e_$i$ -> e_$i+1$ . : 1 <= i <= 3*n+n*m+2*m+2
+        ok, q, yes -> yes (Env) .
+        e_$3*n+n*m+2*m+3$, q, no -> no (Env) .
+    }
+}
+
+type W {
+    choice {
+        a_$i$ -> [T_$i$] [F_$i$] . : 1 <= i <= n
+    }
+    max {
+        b_$i$ -> b_$i+1$ . : n+1 <= i <= 3*n+m
+        d_$i$ -> d_$i+1$ . : n+1 <= i <= 3*n+n*m+m
+        c_$n+1$, T_$i$ -> c_$n+1$, T_$i$_1 . : 1 <= i <= n
+        c_$n+1$, F_$i$ -> c_$n+1$, F_$i$_1 . : 1 <= i <= n
+        T_$i$_$j$ -> t_$i$, T_$i$_$j+1$ . : 1 <= i <= n, 1 <= j <= m
+        F_$i$_$j$ -> f_$i$, F_$i$_$j+1$ . : 1 <= i <= n, 1 <= j <= m
+        b_$3*n+m+1$, t_$i$, s_$i$_$j$ -> b_$3*n+m+1$, r_$j$ . : 1 <= i <= n, 1 <= j <= m
+        b_$3*n+m+1$, f_$i$, sp_$i$_$j$ -> b_$3*n+m+1$, r_$j$ . : 1 <= i <= n, 1 <= j <= m
+        d_$3*n+n*m+m+j$, r_$j$ -> d_$3*n+n*m+m+j+1$ . : 1 <= j <= m
+        d_$3*n+n*m+2*m+1$ -> ok (C1) .
+    }
+}
+
+env {} (Env) .
+c1 {q, yes, no, e_1} (C1) .
+w {@a_$i$:1<=i<=n@, @b_$i$:n+1<=i<=n+1@, @c_$i$:n+1<=i<=n+1@, @d_$i$:n+1<=i<=n+1@, s_1_1, sp_2_1, sp_1_2, s_2_2} (W) .
+
+env - c1 .
+env - w .
+c1 - w .
+```
+
+Example 2 request: Generate the kP-Lingua subset-sum system for n = 7 (weights 1..7, total 28x), with a Main and an Output cell linked together.
+Example 2 model (kpl):
+```
+type Main {
+  choice {
+    = 28x: a -> {yes} (Output) .
+    > 28x: a -> halt .
+  }
+  choice {
+    !r1: a -> [a, r1][1x, a, r1] .
+    !r2: a -> [a, r2][2x, a, r2] .
+    !r3: a -> [a, r3][3x, a, r3] .
+    !r4: a -> [a, r4][4x, a, r4] .
+    !r5: a -> [a, r5][5x, a, r5] .
+    !r6: a -> [a, r6][6x, a, r6] .
+    !r7: a -> [a, r7][7x, a, r7] .
+  }
+}
+type Output {
+  choice {
+    start -> step .
+    <8step : step -> 2step .
+    <yes & =8step: step -> 2step, no, halt .
+  }
+}
+main {a} (Main) - output {start} (Output) .
+```
+
+Example 3 request: Write a kP-Lingua template (.kplt) of an active-membrane solver for balanced 2-Partition with `#define n = 3, t = 14`.
+Types:
+- `Env`: no rules.
+- `S`, one `max` block: `z_$i$ -> z_$i+1$` for 1<=i<=t-1; `z_$t$ -> d_1`; `d_1 -> pos`; `>=pos : g_0 -> g`; `g, fin -> {}`; `<g_0 & <g & >=pos : pos -> sneg`; `>=sneg : No_0 -> No`; `sneg, Yes -> Yes (Env)`; `sneg, No -> No (Env)`.
+- `E`, two `max` blocks. Block 1: `<pos & <neg & <neu & <plus : d_$i$ -> [neg, q][pos, e_$i$]` (1<=i<=n) and `pos, d_$i$ -> [e_$i+1$][pos, e_$i+1$]` (1<=i<=n-1). Block 2: `e_$i$ -> d_$i$` (1<=i<=n); `<pos & <neg & <neu & <plus : x_1 -> a_0`; `>=pos & >=e_$i$ : x_1 -> p_0` (1<=i<=n); `>=pos & >=e_$i$ : x_$j$ -> x_$j-1$` (1<=i<=n, 2<=j<=n); `>=pos : d_$n$ -> f`; `>=neg : q -> q_0`; `>=neg : p_0 -> p`; `>=neg : a_0 -> a`; `>=neg : x_$j$ -> p` (2<=j<=n); `neg, g_1 -> neg, g_0 (S)`; `neg, a -> neu, f (S)`; `neu, p -> neg, f (S)`; `>=neg : q_0 -> q_1`; `>=neu : q_1 -> q_0`; `neu, q_0 -> plus, No_0 (S), fin (S)`; `>=neg : q_1 -> q_2, c`; `neg, c -> neu, f (S)`; `>=neu : q_2 -> q_3`; `neu, q_3 -> plus, Yes (S), fin (S)`; `neg, q_3 -> plus, No_0 (S), fin (S)`; `>=plus : p -> f`; `>=plus : a -> f`.
+Instances: `env {} (Env)`; `s {z_1} (S)`; `e {e_1, g_1, 3x_1, 2x_2, x_3} (E)`. Links: env - s - e.
+Example 3 model (kplt):
+```
+/* Translated from partition.pli: active-membrane solver for balanced 2-Partition (Gutierrez-Naranjo et al.), 3 items of weights 3,2,1 */
+#define n = 3, t = 14
+
+type Env { }
+
+type S {
+	max {
+		z_$i$ -> z_$i+1$ . : 1<=i<=t-1
+		z_$t$ -> d_1 .
+		d_1 -> pos .
+		>=pos : g_0 -> g .
+		g, fin -> {} .
+		<g_0 & <g & >=pos : pos -> sneg .
+		>=sneg : No_0 -> No .
+		sneg, Yes -> Yes (Env) .
+		sneg, No -> No (Env) .
+	}
+}
+
+type E {
+	max {
+		<pos & <neg & <neu & <plus : d_$i$ -> [neg, q][pos, e_$i$] . : 1<=i<=n
+		pos, d_$i$ -> [e_$i+1$][pos, e_$i+1$] . : 1<=i<=n-1
+	}
+	max {
+		e_$i$ -> d_$i$ . : 1<=i<=n
+		<pos & <neg & <neu & <plus : x_1 -> a_0 .
+		>=pos & >=e_$i$ : x_1 -> p_0 . : 1<=i<=n
+		>=pos & >=e_$i$ : x_$j$ -> x_$j-1$ . : 1<=i<=n, 2<=j<=n
+		>=pos : d_$n$ -> f .
+		>=neg : q -> q_0 .
+		>=neg : p_0 -> p .
+		>=neg : a_0 -> a .
+		>=neg : x_$j$ -> p . : 2<=j<=n
+		neg, g_1 -> neg, g_0 (S) .
+		neg, a -> neu, f (S) .
+		neu, p -> neg, f (S) .
+		>=neg : q_0 -> q_1 .
+		>=neu : q_1 -> q_0 .
+		neu, q_0 -> plus, No_0 (S), fin (S) .
+		>=neg : q_1 -> q_2, c .
+		neg, c -> neu, f (S) .
+		>=neu : q_2 -> q_3 .
+		neu, q_3 -> plus, Yes (S), fin (S) .
+		neg, q_3 -> plus, No_0 (S), fin (S) .
+		>=plus : p -> f .
+		>=plus : a -> f .
+	}
+}
+
+env {} (Env) .
+s {z_1} (S) .
+e {e_1, g_1, 3x_1, 2x_2, x_3} (E) .
+
+env - s - e .
+```
+
+Now write the model for this request.
+Request: Division with remainder in unary. Compartment `calc` holds 17 copies of `a`. Divide by 5: when the system halts `calc` holds the quotient as 3 copies of `q`, the remainder as 2 copies of `r`, and no `a`.
+Output dialect: kpl

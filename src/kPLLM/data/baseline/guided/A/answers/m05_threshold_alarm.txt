@@ -1,0 +1,14 @@
+```
+type T {
+  max {
+    >=10x : 10x -> alarm (Mon) .
+  }
+}
+
+type Mon {}
+
+t {12x} (T) .
+mon {} (Mon) .
+
+t - mon .
+```

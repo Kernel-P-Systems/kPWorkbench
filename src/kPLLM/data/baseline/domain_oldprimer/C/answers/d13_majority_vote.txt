@@ -1,0 +1,26 @@
+```
+type Voter {
+}
+
+type Tally {
+  choice {
+    yes -> yes (Tally).
+    no -> no (Tally).
+  }
+  max {
+    >=2yes: yes -> accepted (Tally).
+  }
+  max {
+    <2yes: no -> rejected (Tally).
+  }
+}
+
+v1 {yes} (Voter).
+v2 {no} (Voter).
+v3 {no} (Voter).
+t {} (Tally).
+
+v1 - t.
+v2 - t.
+v3 - t.
+```

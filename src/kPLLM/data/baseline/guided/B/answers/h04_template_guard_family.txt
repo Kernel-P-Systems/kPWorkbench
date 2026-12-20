@@ -1,0 +1,13 @@
+```
+#define n = 3
+
+type W {
+  choice {
+    =$i$a : $i$a -> r_$i$ : 1<=i<=n .
+  }
+}
+
+w1 {a} (W) .
+w2 {2a} (W) .
+w3 {3a} (W) .
+```

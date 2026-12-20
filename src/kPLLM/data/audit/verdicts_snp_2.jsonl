@@ -1,0 +1,15 @@
+{"key": "snp|0ae33d6d9b6a|55e6e5cfadc2d6f3", "verdict": "incomplete", "problem": "N1's rules ('fire at once or wait one step') do not state the firing condition or the number of spikes consumed (target: a/a->a with delay 0 and 1)."}
+{"key": "snp|96f4bc1ad193|74c8a05c4ad0345a", "verdict": "ok", "problem": ""}
+{"key": "snp|68a5a0fbb2d6|c175433d2c748fd6", "verdict": "ok", "problem": ""}
+{"key": "snp|0abb825886ee|f9770aaa45350493", "verdict": "ok", "problem": ""}
+{"key": "snp|621dd8a596b4|88057cbca49ad22b", "verdict": "ok", "problem": ""}
+{"key": "snp|c0dce48ab3d9|544052fe309b7bf1", "verdict": "ok", "problem": ""}
+{"key": "snp|0ae33d6d9b6a|47c61ba744d82303", "verdict": "incomplete", "problem": "N1's rules ('send immediately or after one step') do not state the firing condition or the number of spikes consumed (target: a/a->a with delay 0 and 1)."}
+{"key": "snp|06010235c917|63734c987ddd583f", "verdict": "ok", "problem": ""}
+{"key": "snp|c34ab485ea53|6ca71513371afc77", "verdict": "wrong", "problem": "The request declares O3 as the output neuron, but the target declares no output neuron (no @mout)."}
+{"key": "snp|6c3f1d520f46|1d30702e1849cf8c", "verdict": "ok", "problem": ""}
+{"key": "snp|04f339073ccb|30fd448e59d0b457", "verdict": "ok", "problem": ""}
+{"key": "snp|30863c6f8c5c|a220a6f9f373fe2f", "verdict": "ok", "problem": ""}
+{"key": "snp|ecd73313a41a|d07ea9cd7a1be19d", "verdict": "ok", "problem": ""}
+{"key": "snp|57beb75bbfca|275d422df80a305f", "verdict": "incomplete", "problem": "MIN_gate's firing rule does not state how many spikes it consumes (target consumes 2), and out_min/out_max are called result neurons although the target declares no output neuron."}
+{"key": "snp|dade78766fd3|d4c601e4922c25d2", "verdict": "ok", "problem": ""}

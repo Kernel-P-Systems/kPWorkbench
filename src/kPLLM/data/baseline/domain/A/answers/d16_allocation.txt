@@ -1,0 +1,20 @@
+```
+type PoolType {
+	choice {
+		=7tok : 3tok -> 3tok (W1), 4tok (W2) .
+	}
+}
+
+type W1Type {
+}
+
+type W2Type {
+}
+
+pool {7tok} (PoolType) .
+w1 {} (W1Type) .
+w2 {} (W2Type) .
+
+pool - w1 .
+pool - w2 .
+```

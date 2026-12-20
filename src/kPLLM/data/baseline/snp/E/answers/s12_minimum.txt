@@ -1,0 +1,21 @@
+```
+@model<spiking_psystems>
+
+def main()
+{
+    @mu = in1, in2, gate, counter, out;
+    @ms(in1) = a*4;
+    @ms(in2) = a*6;
+    @marcs = (in1, counter);
+    @marcs += (in1, out);
+    @marcs += (in2, gate);
+    @marcs += (gate, out);
+    @marcs += (counter, gate);
+
+    [a --> a] 'in1 "a+" :: 0;
+    [a --> a] 'in2 "a+" :: 0;
+    [a --> a] 'gate "a+" :: 0;
+    [aaaa --> a] 'counter "aaaa" :: 0;
+    [a --> #] 'gate "a" :: 1;
+}
+```

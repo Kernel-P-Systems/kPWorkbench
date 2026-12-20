@@ -1,0 +1,11 @@
+```kpl
+type Client {
+  connect -> - (Serv) .
+  hello -> hello (Serv) .
+}
+
+type Serv {}
+
+c {connect, hello} (Client) .
+s {} (Serv) .
+```

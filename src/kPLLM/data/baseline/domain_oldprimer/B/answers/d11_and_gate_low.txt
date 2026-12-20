@@ -1,0 +1,23 @@
+```kpl
+type Input {
+  hi -> hi (Gate) .
+}
+
+type Gate {
+  hi, hi -> hi (Output) .
+  hi -> {} .
+}
+
+type Output {
+  hi -> {} .
+}
+
+in1 { hi } (Input) .
+in2 { } (Input) .
+out { } (Output) .
+gate { } (Gate) .
+
+in1 - gate .
+in2 - gate .
+gate - out .
+```

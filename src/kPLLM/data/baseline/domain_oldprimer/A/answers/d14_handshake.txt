@@ -1,0 +1,14 @@
+```
+type Client {
+  choice {
+    connect -> - (Server).
+    hello -> hello (Server).
+  }
+}
+
+type Server {
+}
+
+c {connect, hello} (Client).
+s {} (Server).
+```

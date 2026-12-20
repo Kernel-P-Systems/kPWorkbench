@@ -37,6 +37,7 @@ namespace KPLinguaPreprocessing
 
         //private string multisetIteratorPattern = @"@(.+?)@";
         private Dictionary<string, Variable> variables = new Dictionary<string, Variable>();
+        private readonly HashSet<string> includeStack = new HashSet<string>();
 
         public List<string> ReadKpl(string filename)
         {
@@ -248,6 +249,11 @@ namespace KPLinguaPreprocessing
                             newLines.Add(newLine);
                             Console.WriteLine($"Successfully applied indexation on this line: {line}");
                         }
+                        else if (line.Contains(Token.OpenVariable))
+                        {
+                            newLines.Add(ReplaceVariables(line));
+                            Console.WriteLine($"Successfully applied indexation on this line: {line}");
+                        }
                         else
                         {
                             var globalVariable = globalVariableRegex.Match(line);
@@ -285,6 +291,13 @@ namespace KPLinguaPreprocessing
             return newLines;
         }
 
+        private string ReplaceVariables(string line)
+        {
+            var builder = new KplIteratorBuilder(variables);
+            (IParsingComponent rule, string lineWithParameters) = BuildRulesComponents(line, builder);
+            return rule.Process(lineWithParameters);
+        }
+
         private void ProcessGlobalVariable(Match globalVariable)
         {
             var groups = globalVariable.Groups;
@@ -304,15 +317,28 @@ namespace KPLinguaPreprocessing
         {
             var groups = include.Groups;
             string fileName = groups["fileName"].Value;
-            var includeLines = ReadKpl(Path.Combine(filePath, fileName));
-            var includeNewLines = Execute(includeLines, filePath);
-            newLines.AddRange(includeNewLines);
+            string fullPath = Path.GetFullPath(Path.Combine(filePath, fileName));
+            if (!includeStack.Add(fullPath))
+            {
+                throw new Exception($"Circular #include of {fileName}");
+            }
+
+            try
+            {
+                var includeLines = ReadKpl(fullPath);
+                var includeNewLines = Execute(includeLines, filePath);
+                newLines.AddRange(includeNewLines);
+            }
+            finally
+            {
+                includeStack.Remove(fullPath);
+            }
         }
 
         private List<string> TryToBuildLogicalExpressionIterators(string logicalExpression)
         {
             List<string> lines = new List<string>();
-            string pattern = @"(?<logicalCondition>@[&|]),\s*(?<logicalRule>[^:]+)\s*:\s*(?<firstIterator>\d+<=\w+<=\d+@?)\s*(?:\|\s*(?<secondaryRule>[^:]+)\s*:\s*(?<rewritingRule>[\w$]+ -> [\w$]+)\s*:\s*(?<rewritingIterator>\d+<=\w+<=\d+))?(?:\s*:\s*(?<finalRewriting>[\w$]+ -> [\w$]+))?";
+            string pattern = @"(?<logicalCondition>@[&|]),\s*(?<logicalRule>[^:]+)\s*:\s*(?<firstIterator>\d+<=\w+<=\w+@?)\s*(?:\|\s*(?<secondaryRule>[^:]+)\s*:\s*(?<rewritingRule>[\w$]+ -> [\w$]+)\s*:\s*(?<rewritingIterator>\d+<=\w+<=\d+))?(?:\s*:\s*(?<finalRewriting>[\w$]+ -> [\w$]+))?";
             Match match = Regex.Match(logicalExpression, pattern);
             string logicalExpressionPattern = @"@.*?@";
             var groups = match.Groups;

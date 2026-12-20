@@ -1,0 +1,9 @@
+```
+type Cell {
+  choice {
+    =a: a -> [a] (Cell) [a] (Cell).
+  }
+}
+
+c0 {a} (Cell).
+```

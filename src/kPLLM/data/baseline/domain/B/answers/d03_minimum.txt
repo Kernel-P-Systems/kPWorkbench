@@ -1,0 +1,15 @@
+```kpl
+type In {}
+type Out {}
+
+in1 {5a} (In) .
+in2 {3b} (In) .
+out {} (Out) .
+
+in1 - out .
+in2 - out .
+
+out {
+  a, b -> m .
+}
+```

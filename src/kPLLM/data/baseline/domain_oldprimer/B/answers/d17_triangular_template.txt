@@ -1,0 +1,11 @@
+```kplt
+#define n = 5
+
+type Accumulator {
+  @a_$i$:1<=i<=n@ -> @s_$i$:1<=i<=n@ .
+  
+  s -> {} .
+}
+
+acc { @a_$i$:1<=i<=n@ } (Accumulator) .
+```

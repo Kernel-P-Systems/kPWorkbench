@@ -1,0 +1,9 @@
+```kplt
+#define n = 5
+
+type Accumulator {
+  a_$i$ -> $i$ * s : 1<=i<=n .
+}
+
+acc {@a_$i$:1<=i<=n@} (Accumulator) .
+```

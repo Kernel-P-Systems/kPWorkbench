@@ -1,0 +1,22 @@
+```kpl
+type Pool {
+  tok -> tok (Worker1) .
+  tok -> tok (Worker2) .
+  tok -> tok (Worker1) .
+  tok -> tok (Worker2) .
+  tok -> tok (Worker1) .
+  tok -> tok (Worker2) .
+  tok -> tok (Worker2) .
+}
+
+type Worker {
+  tok -> {} .
+}
+
+pool { 7tok } (Pool) .
+w1 { } (Worker) .
+w2 { } (Worker) .
+
+pool - w1 .
+pool - w2 .
+```

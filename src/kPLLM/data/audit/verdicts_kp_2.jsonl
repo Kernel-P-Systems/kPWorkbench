@@ -1,0 +1,15 @@
+{"key": "kp|2c5fe36b4e52|5c6d200b2e28ad66", "verdict": "incomplete", "problem": "Rules of Term and Add are only described as 'like an adder' (no max forwarding a_i to Add for 0<=i<=bits, no plain 2a_i -> a_{i+1}), and add's empty multiset is not stated."}
+{"key": "kp|166ef4597da8|0e82ea1f1b9c0bbe", "verdict": "incomplete", "problem": "The execution strategy of the Skin's Yes and No rules (two separate choice blocks) is not stated."}
+{"key": "kp|8deb22d62bea|1707145d981e261f", "verdict": "incomplete", "problem": "No types or rules are described (T0, T1, T2 blocks, divisions, guards, strategies all omitted)."}
+{"key": "kp|d6198fd03290|c4636cf4de65e6b3", "verdict": "ok", "problem": ""}
+{"key": "kp|2c5fe36b4e52|156cb29c167d8f10", "verdict": "incomplete", "problem": "The Add rule's execution strategy (plain, no block) and its index range 0..bits are not stated."}
+{"key": "kp|5cbf830b2a1e|ddf329d99e3549a5", "verdict": "incomplete", "problem": "Rules, guards, strategies and initial multisets of Main and Output (division rules, 45x checks, step timer) are not described."}
+{"key": "kp|112d83e201a7|61e819f07caa594e", "verdict": "ok", "problem": ""}
+{"key": "kp|8109f53ccea6|6bbf9089c60dc042", "verdict": "ok", "problem": ""}
+{"key": "kp|d6198fd03290|e5e19017fce73e48", "verdict": "incomplete", "problem": "Execution strategies of the division, pair and x blocks in T2 and of T1's rules (all max) are not stated."}
+{"key": "kp|d0be1ddf5b8e|15a8718e5175ed78", "verdict": "wrong", "problem": "The request says L1/L2 send two b's to L0/L1, but the target rule b -> b, b (L0) keeps one b and sends only one."}
+{"key": "kp|9c63a18309ac|356cc1dadee5a55d", "verdict": "incomplete", "problem": "The Output rule start -> step, the choice strategies of Main's division block and Output, and the block order in Main are not stated."}
+{"key": "kp|e6909d842c69|3ae5e067e15dd4c1", "verdict": "incomplete", "problem": "The choice execution strategy of the In1, In2 and Add rules is not stated."}
+{"key": "kp|854aa191e7e7|4a4c78d12760efdd", "verdict": "ok", "problem": ""}
+{"key": "kp|d0be1ddf5b8e|7d6f3e3df53c4573", "verdict": "ok", "problem": ""}
+{"key": "kp|c368d891ec03|303d8bc5fb2a1136", "verdict": "ok", "problem": ""}

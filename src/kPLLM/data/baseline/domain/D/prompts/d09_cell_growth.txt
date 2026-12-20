@@ -1,0 +1,340 @@
+You write kP-Lingua models for kernel P systems from user requests.
+
+Language reference:
+# kP-Lingua primer
+
+kP-Lingua describes a kernel P (kP) system: a set of typed compartments (membranes) holding multisets of objects, rewriting rules, and links between compartments.
+
+## Statements
+
+A kP-Lingua file is a sequence of three statement kinds.
+
+1. Type definition: `type T { ...rules... }`. A type holds the rules shared by every compartment instance of that type. `type T {}` is a type without rules.
+2. Instance: `name {multiset} (T) .` creates a compartment `name` of type `T` with an initial multiset. `{}` is the empty multiset. Several instances may be comma-separated before the final `.`.
+3. Link: `a - b .` connects instances (chains like `a - b - c .` are allowed). `* (T)` as an operand stands for every instance of type `T`. An operand may also declare an instance inline: `NC1 - NC3 {} (C3) .`
+
+## Multisets
+
+Objects are identifiers; a multiplicity prefix is an integer: `3a` means three copies of `a`. Elements are comma-separated: `a, 2b, c`. In targeted positions on a rule's right-hand side, `{a, b} (T)` or `a (T)` sends objects to a linked compartment of type `T`; without a target the objects stay in the compartment.
+
+## Rules and execution strategies
+
+A rule is `[guard :] lhs -> rhs .`
+
+Right-hand sides:
+- `{}` empty (objects consumed)
+- `a, 2b (T), c` multisets, optionally targeted
+- `[x, y] (T) [z] (T)` membrane division into several new compartments
+- `#` dissolution of the compartment
+- `- (T)` creates a link to type `T`, `\- (T)` destroys it
+
+Guards are relational operators (`=`, `>=`, `<=`, `>`, `<`, `!=`) followed by a multiset, e.g. `>=3a`, `=b & <c`; `!a` means `a` is absent. Operands combine with `&` (and) and `|` (or); parentheses group.
+
+A type's rules are grouped into execution strategy blocks, applied in order:
+- plain rules (no block): sequence, applied one after another
+- `choice { ... }`: one applicable rule is chosen non-deterministically
+- `max { ... }`: applicable rules are applied maximally in parallel
+- `arbitrary { ... }`: any number of applicable rules is applied
+
+## Simulation semantics (kpw)
+
+- In one step each compartment applies its blocks in the order written, and each block sees the changes made by the blocks before it. Objects sent to other compartments arrive at the end of the step.
+- Plain rules (outside any block) are each applied at most once per step, in order. A plain rule that is not applicable also stops the plain rules after it, so wrap rules that must work independently in `max` or `choice` blocks.
+- `max` re-checks the guard after every application: `>=3a : 3a -> c` on 7 `a` gives 2 `c` and 1 `a`. `choice` applies one applicable rule once per step.
+- A rule whose target is a type picks a random linked compartment of that type each time it is applied. Use distinct types when delivery must be deterministic. `Seed=N` with N>0 makes a run reproducible; `Seed=0` is random.
+- A right-hand side may mix kept and targeted objects: `done, ack (Pr)` keeps `done` and sends `ack` to type `Pr`. Link creation `- (T)`, link destruction `\- (T)`, dissolution `#` and division must be the whole right-hand side.
+- Multisets are comma-separated on both sides of a rule: `a, b -> c`, never `a b -> c`.
+- Dissolution removes the compartment's links and discards its remaining objects; they are not passed to a parent.
+- Division `a -> [b][c] .` replaces the compartment by two new compartments of the same type, unnamed, each receiving a copy of the objects left unconsumed plus its own products. Division ends that compartment's step: only the blocks written before the division block run in that step.
+
+## Comments
+
+`/* ... */` and `// ...`.
+
+## Template extension (`.kplt`)
+
+A `.kplt` file is kP-Lingua with a preprocessing layer that expands to plain `.kpl`.
+- `#define n = 10, m = 2` declares integer constants (comma or space separated).
+- `$expr$` inside an identifier or multiplicity is replaced by the value of an integer expression over the constants and index variables, e.g. `a_$i+1$`, `=$k*100+1$a`.
+- A trailing `: 1<=i<=n, 1<=j<=n, i<j` after a rule, instance, or link repeats it for every index combination satisfying the constraints.
+- `@a_$i$:0<=i<=bits@` inside a multiset expands to the multiset `a_0, a_1, ..., a_bits`.
+- Layout pitfalls: everything after a rule's `: range` to the end of the line is read as the range, so put each indexed rule on its own line and never write `max { a_$i$ -> b . : 1<=i<=n }` on one line. An instance line can contain `@...@` iterators and plain objects, but not a `$expr$` index next to an iterator; use a second iterator for those objects.
+- `.kpl` is the fully expanded form: no `#define`, no `$...$`, no index constraints.
+
+
+Rules:
+- Reply with exactly one fenced code block holding the complete model, and nothing else.
+- Write plain kP-Lingua (.kpl) unless the request asks for a parameterised template; then use the template extension (.kplt).
+- Do not use #include.
+- A model needs type definitions, at least one instance with an initial multiset, and links between instances that must communicate.
+- Follow the style of the examples. Do not invent syntax that is in neither the reference nor the examples.
+
+=====
+
+Example 1 request: Write a kP-Lingua subset-sum system for the numbers 1 to 6 with target total 21x: Main cell {a} linked to Output cell {start}, Main divides on r1..r6 and Output counts steps up to 7.
+Example 1 model (kpl):
+```
+type Main {
+  choice {
+    = 21x: a -> {yes} (Output) .
+    > 21x: a -> halt .
+  }
+  choice {
+    !r1: a -> [a, r1][1x, a, r1] .
+    !r2: a -> [a, r2][2x, a, r2] .
+    !r3: a -> [a, r3][3x, a, r3] .
+    !r4: a -> [a, r4][4x, a, r4] .
+    !r5: a -> [a, r5][5x, a, r5] .
+    !r6: a -> [a, r6][6x, a, r6] .
+  }
+}
+type Output {
+  choice {
+    start -> step .
+    <7step : step -> 2step .
+    <yes & =7step: step -> 2step, no, halt .
+  }
+}
+main {a} (Main) - output {start} (Output) .
+```
+
+Example 2 request: Generate a kP-Lingua template for a 28-cell sorting network c0..c27 with types t_c0..t_c23, initial multisets 8a, 5a, 1a, 3a in c0..c3, and indexed link ranges. No #define constants.
+Example 2 model (kplt):
+```
+type t_c0 {
+    choice {
+        >=1a : 1a -> 1a (t_c4), 1a (t_c5) .
+    }
+}
+
+type t_c1 {
+    choice {
+        >=1a : 1a -> 1a (t_c4), 1a (t_c5) .
+    }
+}
+
+type t_c2 {
+    choice {
+        >=1a : 1a -> 1a (t_c6), 1a (t_c7) .
+    }
+}
+
+type t_c3 {
+    choice {
+        >=1a : 1a -> 1a (t_c6), 1a (t_c7) .
+    }
+}
+
+type t_c4 {
+    choice {
+        =2a : 2a -> 1a (t_c8), 1a (t_c9) .
+        =1a : 1a -> .
+    }
+}
+
+type t_c5 {
+    choice {
+        =2a : 2a -> .
+        =1a : 1a -> 1a (t_c9) .
+    }
+}
+
+type t_c6 {
+    choice {
+        =2a : 2a -> 1a (t_c10), 1a (t_c11) .
+        =1a : 1a -> .
+    }
+}
+
+type t_c7 {
+    choice {
+        =2a : 2a -> .
+        =1a : 1a -> 1a (t_c10) .
+    }
+}
+
+type t_c8 {
+    choice {
+        =1a : 1a -> 1a (t_c12), 1a (t_c13) .
+    }
+}
+
+type t_c9 {
+    choice {
+        =1a : 1a -> 1a (t_c14), 1a (t_c15) .
+    }
+}
+
+type t_c10 {
+    choice {
+        =1a : 1a -> 1a (t_c12), 1a (t_c13) .
+    }
+}
+
+type t_c11 {
+    choice {
+        =1a : 1a -> 1a (t_c14), 1a (t_c15) .
+    }
+}
+
+type t_c12 {
+    choice {
+        =2a : 2a -> 1a (t_c16), 1a (t_c18) .
+        =1a : 1a -> .
+    }
+}
+
+type t_c13 {
+    choice {
+        =2a : 2a -> .
+        =1a : 1a -> 1a (t_c18) .
+    }
+}
+
+type t_c14 {
+    choice {
+        =2a : 2a -> 1a (t_c17), 1a (t_c19) .
+        =1a : 1a -> .
+    }
+}
+
+type t_c15 {
+    choice {
+        =2a : 2a -> .
+        =1a : 1a -> 1a (t_c19) .
+    }
+}
+
+type t_c16 {
+    choice {
+        =1a : 1a -> 1a (t_c20), 1a (t_c21) .
+    }
+}
+
+type t_c17 {
+    choice {
+        =1a : 1a -> 1a (t_c20), 1a (t_c21) .
+    }
+}
+
+type t_c18 {
+    choice {
+        =1a : 1a -> 1a (t_c22), 1a (t_c23) .
+    }
+}
+
+type t_c19 {
+    choice {
+        =1a : 1a -> 1a (t_c22), 1a (t_c23) .
+    }
+}
+
+type t_c20 {
+    choice {
+        =2a : 2a -> 1a (t_c24), 1a (t_c25) .
+        =1a : 1a -> .
+    }
+}
+
+type t_c21 {
+    choice {
+        =2a : 2a -> .
+        =1a : 1a -> 1a (t_c25) .
+    }
+}
+
+type t_c22 {
+    choice {
+        =2a : 2a -> 1a (t_c26), 1a (t_c27) .
+        =1a : 1a -> .
+    }
+}
+
+type t_c23 {
+    choice {
+        =2a : 2a -> .
+        =1a : 1a -> 1a (t_c27) .
+    }
+}
+
+c0 {8a} (t_c0) .
+c1 {5a} (t_c1) .
+c2 {1a} (t_c2) .
+c3 {3a} (t_c3) .
+c4 {} (t_c4) .
+c5 {} (t_c5) .
+c6 {} (t_c6) .
+c7 {} (t_c7) .
+c8 {} (t_c8) .
+c9 {} (t_c9) .
+c10 {} (t_c10) .
+c11 {} (t_c11) .
+c12 {} (t_c12) .
+c13 {} (t_c13) .
+c14 {} (t_c14) .
+c15 {} (t_c15) .
+c16 {} (t_c16) .
+c17 {} (t_c17) .
+c18 {} (t_c18) .
+c19 {} (t_c19) .
+c20 {} (t_c20) .
+c21 {} (t_c21) .
+c22 {} (t_c22) .
+c23 {} (t_c23) .
+c24 {} (t_c24) .
+c25 {} (t_c25) .
+c26 {} (t_c26) .
+c27 {} (t_c27) .
+
+c$i$ - c$j$ . : 0<=i<=1, 4<=j<=5
+c$i$ - c$j$ . : 2<=i<=3, 6<=j<=7
+c4 - c$j$ . : 8<=j<=9
+c5 - c9 .
+c6 - c$j$ . : 10<=j<=11
+c7 - c10 .
+c8 - c$j$ . : 12<=j<=13
+c10 - c$j$ . : 12<=j<=13
+c9 - c$j$ . : 14<=j<=15
+c11 - c$j$ . : 14<=j<=15
+c12 - c16 .
+c12 - c18 .
+c13 - c18 .
+c14 - c17 .
+c14 - c19 .
+c15 - c19 .
+c$i$ - c$j$ . : 16<=i<=17, 20<=j<=21
+c$i$ - c$j$ . : 18<=i<=19, 22<=j<=23
+c20 - c$j$ . : 24<=j<=25
+c21 - c25 .
+c22 - c$j$ . : 26<=j<=27
+c23 - c27 .
+```
+
+Example 3 request: Make a kP-Lingua template with `bits=20`: two Term cells (each a_0..a_20) sending objects to one Add cell that merges pairs a_i into a_{i+1}.
+Example 3 model (kplt):
+```
+#define bits=20
+
+type Term {
+  max {
+    a_$i$ -> a_$i$ (Add) . :0<=i<=bits
+  }
+}
+
+type Add {
+    2a_$i$ -> a_$i+1$ . :0<=i<=bits
+}
+
+termA {a_0, a_1, a_2, a_3, a_4, a_5, a_6, a_7, a_8, a_9, a_10, a_11, a_12, a_13, a_14, a_15, a_16, a_17, a_18, a_19, a_20} (Term) .
+
+termB {a_0, a_1, a_2, a_3, a_4, a_5, a_6, a_7, a_8, a_9, a_10, a_11, a_12, a_13, a_14, a_15, a_16, a_17, a_18, a_19, a_20} (Term) .
+
+add {} (Add) .
+
+termA - add .
+termB - add .
+```
+
+Now write the model for this request.
+Request: Exponential growth. A single compartment `c0` of type `Cell` holds one `a`. In every step each cell divides into two cells of the same type, each holding one `a`. After exactly 3 steps there must be 8 active `Cell` compartments, holding 8 `a` in total.
+Output dialect: kpl

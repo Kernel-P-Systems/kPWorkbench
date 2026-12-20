@@ -1,0 +1,18 @@
+```kpl
+type Input {}
+
+type Matcher {
+  a, b -> m (Out) .
+}
+
+type Out {}
+
+in1 {5a} (Input) .
+in2 {3b} (Input) .
+match {} (Matcher) .
+out {} (Out) .
+
+in1 - match .
+in2 - match .
+match - out .
+```

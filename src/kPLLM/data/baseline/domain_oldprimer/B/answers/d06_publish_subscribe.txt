@@ -1,0 +1,16 @@
+```kpl
+type Publisher {
+  m -> m (Subscriber), m (Subscriber) .
+}
+
+type Subscriber {
+  m -> {} .
+}
+
+pub { 4m } (Publisher) .
+s1 { } (Subscriber) .
+s2 { } (Subscriber) .
+
+pub - s1 .
+pub - s2 .
+```

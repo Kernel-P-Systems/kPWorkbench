@@ -1,0 +1,12 @@
+```kpl
+type Source {
+  x -> y (Dest), y (Dest) .
+}
+
+type Dest {}
+
+src {5x} (Source) .
+dst {} (Dest) .
+
+src - dst .
+```

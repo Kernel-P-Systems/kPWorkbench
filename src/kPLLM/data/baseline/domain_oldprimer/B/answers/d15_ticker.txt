@@ -1,0 +1,14 @@
+```kpl
+type Clock {
+  go -> go, tick (Log) .
+}
+
+type Logger {
+  tick -> {} .
+}
+
+clk { 5go } (Clock) .
+log { } (Logger) .
+
+clk - log .
+```

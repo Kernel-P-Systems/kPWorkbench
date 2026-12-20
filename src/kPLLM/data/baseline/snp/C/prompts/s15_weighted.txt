@@ -1,0 +1,287 @@
+You write spiking neural P system descriptions that kPWorkbench translates to kP-Lingua and simulates.
+
+Reference:
+# SNP (spiking neural P system) formats supported by kPWorkbench
+
+A spiking neural P system is a directed graph of neurons. Each neuron holds spikes (the object `a`) and has rules `E/a^c -> a^p ; d`: if the neuron's spike count matches the regular expression `E`, it consumes `c` spikes and sends `p` spikes along every outgoing synapse after a delay of `d` steps (default 0). A rule with `p = 0` is a forgetting rule: it only removes spikes. Rules in one neuron are chosen non-deterministically when several apply. Variants: delays, weighted synapses (a spike sent over a synapse counts `weight` times, negative weights inhibit), anti-spikes (`A`, an `a` and an `A` annihilate), and one output neuron whose spike train is the result.
+
+kPWorkbench reads an SNP system in any of four formats, converts it to the intermediate `snpSystem` XML and translates that to kP-Lingua.
+
+## P-Lingua (`.pli`)
+
+```
+@model<spiking_psystems>
+
+def main()
+{
+    @mu = N0, N1, N2, O3;             /* neurons */
+    @ms(N0) = a*2;                    /* initial spikes */
+    @ms(N1) = a*3;
+    @marcs = (N0, N2);                /* synapses */
+    @marcs += (N1, N2);
+    @marcs += (N2, O3);
+
+    [a*2 --> a] 'N0 "aa" :: 1;        /* consume 2, send 1, regex "aa", delay 1 */
+    [a --> a] 'N1 "a" :: 0;
+    [a --> #] 'N2 "aa" :: 0;          /* # = forgetting rule */
+}
+```
+Rules are `[a*c --> a*p]'neuron "regex" :: delay;`; regex and delay are optional. Neuron ranges use indexing: `@mu += {i} : 0 <= i <= 27;` and `@marcs += ({i}, {j}) : 0 <= i <= 1, 4 <= j <= 5;`.
+
+## kPWorkbench XML (`.xml`)
+
+```
+<snpSystem type="standard" outputNeuron="O3">      <!-- standard | weighted | antispike -->
+  <alphabet><spike symbol="a" /></alphabet>        <!-- antispike: also <antispike symbol="A" /> -->
+  <neurons>
+    <neuron id="N0" initialSpikes="2">
+      <rules>
+        <rule id="r1" regex="aa" consumed="2" produced="1" delay="1" type="spiking" />
+        <rule id="r2" regex="aa" consumed="1" produced="0" delay="0" type="forgetting" />
+      </rules>
+    </neuron>
+    <neuron id="O3" initialSpikes="0" />
+  </neurons>
+  <synapses><synapse source="N0" target="O3" /></synapses>   <!-- weighted: weight="2" -->
+</snpSystem>
+```
+Neurons that share rules may use `<neuronTypes><neuronType id="t" threshold="1"><rules>...</rules></neuronType></neuronTypes>` and `type="t"` on each neuron. Anti-spike rules add `producedSymbol="a"` or `"A"`. Indexed neurons and synapses use a `loop="0<=i<=27"` attribute with `{i}` in ids.
+
+## Snapse (`.snapse`)
+
+```
+neurons = [N0, N1, N2, O3]:
+N0{
+    spikes = 2:
+    rules = {[aa/aa->a;1]}:      # regex/consumed->produced;delay, a forgetting rule is [aa/a->0;0]
+    outsynapses = [N2]:
+    outputNeuron = False:
+}
+```
+
+## UPSimulator (`.txt`)
+
+```
+Environment {
+    Membrane N0 {
+        Object a^2;
+        Tunnel N2;
+        Rule r1 = a^2/ a^2 -> delay(( a, go N2 ), 1);
+    }
+    Membrane N2 { Tunnel N3; Rule r1 = a^2/ a -> ( lambda, go all ); }
+}
+```
+`Object a^k` is the initial spike count, `Tunnel` lists the neurons it sends to, `lambda` marks a forgetting rule.
+
+
+Rules:
+- Reply with exactly one fenced code block holding the complete description in the requested format, and nothing else.
+- Use exactly the neuron names, spike counts, rules and synapses the request gives; choose sensible ones where it leaves them open.
+- Spikes are the object `a`. Every neuron that must keep spikes needs no rule that consumes them; every rule needs its consumed and produced spike counts.
+- Use the kPWorkbench XML format for weighted synapses or anti-spikes when the format is not fixed by the request.
+- Follow the style of the examples. Do not invent syntax that is in neither the reference nor the examples.
+
+=====
+
+Example 1 request: Weighted SNP subset-sum for items v1=2, v2=3 with target S=5: per item i neurons ai, bi (1 spike), ci (2), di, ei (0), ni (v_i+1 spikes); synapses ai->di, bi->ci, ci->di, ci->ei, di->ei weight 1, ei->ni weight -1, ni->out weight v_i; out fires on 5 spikes.
+Example 1 description (kPWorkbench SNP XML (<snpSystem>)):
+```
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<snpSystem type="weighted">
+  <alphabet>
+    <spike symbol="a" />
+  </alphabet>
+  
+  <neuronTypes>
+    <!-- Type for a_i and b_i -->
+	<neuronType id="t_a_b" threshold="1">
+      <rules>
+        <rule regex="1a" consumed="1" produced="1" delay="0" type="spiking" id="r1" />
+      </rules>
+    </neuronType>
+    
+    <neuronType id="t_c" threshold="2">
+      <rules>
+        <rule regex="2a" consumed="2" produced="1" delay="0" type="spiking" id="r1" />
+        <rule regex="2a" consumed="1" produced="1" delay="0" type="spiking" id="r2" />
+      </rules>
+    </neuronType>
+    
+    <!-- Type for d_i and e_i -->
+    <neuronType id="t_d_e" threshold="2">
+      <rules>
+        <rule regex="2a" consumed="2" produced="1" delay="0" type="spiking" id="r1" />
+      </rules>
+    </neuronType>
+    
+    <!-- Type for v1 = 2 -->
+    <neuronType id="t_v1" threshold="2">
+      <rules>
+        <rule regex="2a" consumed="2" produced="1" delay="0" type="spiking" id="r1" />
+      </rules>
+    </neuronType>
+
+    <!-- Type for v2 = 3 -->
+    <neuronType id="t_v2" threshold="3">
+      <rules>
+        <rule regex="3a" consumed="3" produced="1" delay="0" type="spiking" id="r1" />
+      </rules>
+    </neuronType>
+
+    <!-- Type for Output Neuron (S = 5) -->
+    <neuronType id="t_out" threshold="5">
+      <rules>
+        <rule regex="5a" consumed="5" produced="1" delay="0" type="spiking" id="r1" />
+      </rules>
+    </neuronType>
+  </neuronTypes>
+
+  <neurons>
+    <!-- Subset Item 1: v1 = 2 -->
+    <neuron id="a1" type="t_a_b" initialSpikes="1" />
+    <neuron id="b1" type="t_a_b" initialSpikes="1" />
+    <neuron id="c1" type="t_c" initialSpikes="2" />
+    <neuron id="d1" type="t_d_e" initialSpikes="0" />
+    <neuron id="e1" type="t_d_e" initialSpikes="0" />
+    <!-- Initial potential is v_i + 1 -->
+    <neuron id="n1" type="t_v1" initialSpikes="3" /> 
+
+    <!-- Subset Item 2: v2 = 3 -->
+    <neuron id="a2" type="t_a_b" initialSpikes="1" />
+    <neuron id="b2" type="t_a_b" initialSpikes="1" />
+    <neuron id="c2" type="t_c" initialSpikes="2" />
+    <neuron id="d2" type="t_d_e" initialSpikes="0" />
+    <neuron id="e2" type="t_d_e" initialSpikes="0" />
+    <!-- Initial potential is v_i + 1 -->
+    <neuron id="n2" type="t_v2" initialSpikes="4" /> 
+
+    <!-- Output neuron -->
+    <neuron id="out" type="t_out" initialSpikes="0" />
+  </neurons>
+
+  <synapses>
+    <!-- Synapses for v1 = 2 -->
+    <synapse source="a1" target="d1" weight="1" />
+    <synapse source="b1" target="c1" weight="1" />
+    <synapse source="c1" target="d1" weight="1" />
+    <synapse source="c1" target="e1" weight="1" />
+    <synapse source="d1" target="e1" weight="1" />
+    <synapse source="e1" target="n1" weight="-1" />
+    <synapse source="n1" target="out" weight="2" /> <!-- Weight equals v_i -->
+
+    <!-- Synapses for v2 = 3 -->
+    <synapse source="a2" target="d2" weight="1" />
+    <synapse source="b2" target="c2" weight="1" />
+    <synapse source="c2" target="d2" weight="1" />
+    <synapse source="c2" target="e2" weight="1" />
+    <synapse source="d2" target="e2" weight="1" />
+    <synapse source="e2" target="n2" weight="-1" />
+    <synapse source="n2" target="out" weight="3" /> <!-- Weight equals v_i -->
+  </synapses>
+</snpSystem>
+```
+
+Example 2 request: Delayed SNP with neurons N0 (2 spikes), N1 (1), N2 (3) and output O3 (0). N0: a -> a when exactly aa, forget a when exactly a. N1: a -> a, and a -> a with delay 1. N2: a*3 -> a on aaa, a -> a with delay 1, forget a*2 on aa. Synapses N0<->N1, N0->N2, N1->N2, N2->O3.
+Example 2 description (kPWorkbench SNP XML (<snpSystem>)):
+```
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<snpSystem type="plingua">
+  <alphabet>
+    <spike symbol="a" />
+  </alphabet>
+  <neuronTypes>
+    <neuronType id="t_N0">
+      <rules>
+        <rule regex="aa" consumed="1" produced="1" delay="0" type="spiking" id="r1" />
+        <rule regex="a" consumed="1" produced="0" delay="0" type="forgetting" id="r2" />
+      </rules>
+    </neuronType>
+    <neuronType id="t_N1">
+      <rules>
+        <rule regex="a" consumed="1" produced="1" delay="0" type="spiking" id="r1" />
+        <rule regex="a" consumed="1" produced="1" delay="1" type="spiking" id="r2" />
+      </rules>
+    </neuronType>
+    <neuronType id="t_N2">
+      <rules>
+        <rule regex="aaa" consumed="3" produced="1" delay="0" type="spiking" id="r1" />
+        <rule regex="a" consumed="1" produced="1" delay="1" type="spiking" id="r2" />
+        <rule regex="aa" consumed="2" produced="0" delay="0" type="forgetting" id="r3" />
+      </rules>
+    </neuronType>
+    <neuronType id="t_O3">
+      <rules />
+    </neuronType>
+  </neuronTypes>
+  <neurons>
+    <neuron id="N0" type="t_N0" initialSpikes="2" />
+    <neuron id="N1" type="t_N1" initialSpikes="1" />
+    <neuron id="N2" type="t_N2" initialSpikes="3" />
+    <neuron id="O3" type="t_O3" initialSpikes="" />
+  </neurons>
+  <synapses>
+    <synapse source="N0" target="N1" />
+    <synapse source="N0" target="N2" />
+    <synapse source="N1" target="N0" />
+    <synapse source="N1" target="N2" />
+    <synapse source="N2" target="O3" />
+  </synapses>
+</snpSystem>
+```
+
+Example 3 request: Delayed SNP for natural numbers: neurons in (input), out (output), 1 (2 spikes), 2 (1 spike), 3 (3 spikes); synapses 1->2, 1->3, 2->1, 2->3, 3->out. Rules: neuron 1: a->a on exactly two spikes, forgetting a; neuron 2: a->a and a->a delay 1; neuron 3: a*3->a, a->a delay 1, forgetting a*2.
+Example 3 description (kPWorkbench SNP XML (<snpSystem>)):
+```
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<snpSystem type="plingua">
+  <alphabet>
+    <spike symbol="a" />
+  </alphabet>
+  <neuronTypes>
+    <neuronType id="t_in">
+      <rules />
+    </neuronType>
+    <neuronType id="t_out">
+      <rules />
+    </neuronType>
+    <neuronType id="t_c1">
+      <rules>
+        <rule regex="a*2" consumed="1" produced="1" delay="0" type="spiking" id="r1" />
+        <rule regex="1a" consumed="1" produced="0" delay="0" type="forgetting" id="r2" />
+      </rules>
+    </neuronType>
+    <neuronType id="t_c2">
+      <rules>
+        <rule regex="1a" consumed="1" produced="1" delay="0" type="spiking" id="r1" />
+        <rule regex="1a" consumed="1" produced="1" delay="1" type="spiking" id="r2" />
+      </rules>
+    </neuronType>
+    <neuronType id="t_c3">
+      <rules>
+        <rule regex="3a" consumed="3" produced="1" delay="0" type="spiking" id="r1" />
+        <rule regex="1a" consumed="1" produced="1" delay="1" type="spiking" id="r2" />
+        <rule regex="2a" consumed="2" produced="0" delay="0" type="forgetting" id="r3" />
+      </rules>
+    </neuronType>
+  </neuronTypes>
+  <neurons>
+    <neuron id="in" type="t_in" initialSpikes="" />
+    <neuron id="out" type="t_out" initialSpikes="" />
+    <neuron id="c1" type="t_c1" initialSpikes="2" />
+    <neuron id="c2" type="t_c2" initialSpikes="1" />
+    <neuron id="c3" type="t_c3" initialSpikes="3" />
+  </neurons>
+  <synapses>
+    <synapse source="c1" target="c2" />
+    <synapse source="c1" target="c3" />
+    <synapse source="c2" target="c1" />
+    <synapse source="c2" target="c3" />
+    <synapse source="c3" target="out" />
+  </synapses>
+</snpSystem>
+```
+
+Now write the system for this request.
+Request: Build an SNP system with weighted synapses: neuron `src` holds 2 spikes and is connected to the output neuron `out` by a synapse of weight 3, so every spike sent counts three times. `out` must end with 6 spikes.
+
+Output format: any format kPWorkbench reads (P-Lingua, snpSystem XML, Snapse or UPSimulator).

@@ -1,0 +1,15 @@
+{"key": "snp|1803f9314238|d8479177949b26c1", "verdict": "ok", "problem": ""}
+{"key": "snp|1803f9314238|f9cfc03894570b32", "verdict": "ok", "problem": ""}
+{"key": "snp|1803f9314238|824ecab97ae1eb0f", "verdict": "incomplete", "problem": "N2's two-spike firing rule is described only as 'sends a spike when it receives 2 spikes' without saying it consumes 2 (target aa/aa->a), so the consumed count is not specified."}
+{"key": "snp|1803f9314238|a05426e5d71fc7f4", "verdict": "ok", "problem": ""}
+{"key": "snp|1dd590ed6ec0|68a4b4934cfa25f3", "verdict": "incomplete", "problem": "Only the output neuron's firing condition is given; the rules and thresholds of a_i, b_i, c_i (two non-deterministic rules), d_i, e_i and n_i are omitted."}
+{"key": "snp|1dd590ed6ec0|ae9a54ca2941b558", "verdict": "wrong", "problem": "The request declares out as the output neuron, but the target snpSystem sets no outputNeuron attribute."}
+{"key": "snp|1dd590ed6ec0|d9e8ad39c0ef1a1a", "verdict": "wrong", "problem": "The request calls out the output neuron, but the target snpSystem sets no outputNeuron attribute (and the neuron-type thresholds are not stated)."}
+{"key": "snp|1dd590ed6ec0|1ac23c78e2f6df56", "verdict": "wrong", "problem": "The request declares out as the output neuron, but the target snpSystem sets no outputNeuron attribute (and the neuron-type thresholds are not stated)."}
+{"key": "snp|3089132ec697|e4ce670d7a0ed17e", "verdict": "ok", "problem": ""}
+{"key": "snp|3089132ec697|b9ec32fe07eca397", "verdict": "ok", "problem": ""}
+{"key": "snp|3089132ec697|9c79393982622d2d", "verdict": "ok", "problem": ""}
+{"key": "snp|3089132ec697|13c49ff370dbd80d", "verdict": "ok", "problem": ""}
+{"key": "snp|e94df2379589|24125ea21f6cada6", "verdict": "ok", "problem": ""}
+{"key": "snp|766d3828d229|b4a63b2108cd962f", "verdict": "incomplete", "problem": "N3's rules give no firing condition or consumed count (target a/a->a with delays 0 and 1), and N6's firing rule omits that it consumes 2 spikes."}
+{"key": "snp|04f339073ccb|722228bf8f751ee0", "verdict": "ok", "problem": ""}

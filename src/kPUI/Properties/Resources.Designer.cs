@@ -59,35 +59,5 @@ namespace kPUI.Properties {
                 resourceCulture = value;
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        internal static byte[] KpLinguaSyntaxHighlighting {
-            get {
-                object obj = ResourceManager.GetObject("KpLinguaSyntaxHighlighting", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        internal static byte[] KpQueriesSyntaxHighlighting {
-            get {
-                object obj = ResourceManager.GetObject("KpQueriesSyntaxHighlighting", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap xImage {
-            get {
-                object obj = ResourceManager.GetObject("xImage", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
     }
 }

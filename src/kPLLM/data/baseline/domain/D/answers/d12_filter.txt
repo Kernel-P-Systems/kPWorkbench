@@ -1,0 +1,17 @@
+```kpl
+type Inp {
+  max {
+    a -> {} .
+    b -> b (Out) .
+    c -> c (Out) .
+  }
+}
+
+type Out {
+}
+
+inp {4a, 6b, 5c} (Inp) .
+out {} (Out) .
+
+inp - out .
+```

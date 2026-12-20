@@ -1,0 +1,57 @@
+/* Translated from knapsack.pli: active-membrane solver for the Knapsack decision problem (Perez-Jimenez & Riscos-Nunez), 3 items, capacity 4, target value 6 */
+#define n = 3, k = 4, c = 6, t = 36
+
+type Env { }
+
+type S {
+	max {
+		z_$i$ -> z_$i+1$ . : 0<=i<=t-1
+		z_$t$ -> d_1, No_0 .
+		d_1 -> pos .
+		>=pos : No_0 -> No .
+		pos, Yes -> Yes (Env) .
+		pos, No -> No (Env) .
+	}
+}
+
+type E {
+	max {
+		<pos & <neg & <plus & <neu : d_$i$ -> [neg, q][pos, e_$i$] . : 0<=i<=n
+		pos, d_$i$ -> [e_$i+1$][pos, e_$i+1$] . : 0<=i<=n-1
+	}
+	max {
+		e_$i$ -> d_$i$ . : 0<=i<=n
+		<pos & <neg & <plus & <neu : x_0 -> ab_0 .
+		<pos & <neg & <plus & <neu : y_0 -> bb_0 .
+		>=pos & >=e_$i$ : x_$j$ -> x_$j-1$ . : 0<=i<=n, 1<=j<=n
+		>=pos & >=e_$i$ : y_$j$ -> y_$j-1$ . : 0<=i<=n, 1<=j<=n
+		>=pos & >=e_$i$ : x_0 -> {} . : 0<=i<=n
+		>=pos & >=e_$i$ : y_0 -> {} . : 0<=i<=n
+		>=neg : q -> qb, q_0 .
+		>=neg : ab_0 -> a_0 .
+		>=neg : ab -> a .
+		>=neg : bb_0 -> bg_0 .
+		>=neg : bb -> bg .
+		neg, a_0 -> neu, f (S) .
+		neu, a -> neg, f (S) .
+		>=neg : q_$2*j$ -> q_$2*j+1$ . : 0<=j<=k
+		>=neu : q_$2*j+1$ -> q_$2*j+2$ . : 0<=j<=k-1
+		neg, q_$2*j+1$ -> plus, f (S) . : 0<=j<=k
+		>=plus : qb -> qb_0 .
+		>=plus : bg_0 -> b_0 .
+		>=plus : bg -> b .
+		>=plus : a -> {} .
+		plus, b_0 -> neu, f (S) .
+		neu, b -> plus, f (S) .
+		>=plus : qb_$2*j$ -> qb_$2*j+1$ . : 0<=j<=c
+		>=neu : qb_$2*j+1$ -> qb_$2*j+2$ . : 0<=j<=c-1
+		plus, qb_$2*c+1$ -> Yes (S) .
+		neu, qb_$2*c+1$ -> Yes (S) .
+	}
+}
+
+env {} (Env) .
+s {z_0} (S) .
+e {e_0, 4ab, 6bb, 2x_1, 3x_2, x_3, 3y_1, 4y_2, 2y_3} (E) .
+
+env - s - e .

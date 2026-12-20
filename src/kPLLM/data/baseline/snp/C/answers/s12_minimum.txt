@@ -1,0 +1,42 @@
+```
+<snpSystem type="standard" outputNeuron="out_min">
+  <alphabet>
+    <spike symbol="a" />
+  </alphabet>
+  <neurons>
+    <neuron id="in1" initialSpikes="4">
+      <rules>
+        <rule id="r1" regex="a+" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="in2" initialSpikes="6">
+      <rules>
+        <rule id="r1" regex="a+" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="min_gate" initialSpikes="0">
+      <rules>
+        <rule id="r1" regex="aa" consumed="2" produced="1" delay="0" type="spiking" />
+        <rule id="r2" regex="a" consumed="1" produced="0" delay="0" type="forgetting" />
+      </rules>
+    </neuron>
+    <neuron id="diff_gate" initialSpikes="0">
+      <rules>
+        <rule id="r1" regex="aa" consumed="2" produced="0" delay="0" type="forgetting" />
+        <rule id="r2" regex="a" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="out_min" initialSpikes="0" />
+    <neuron id="out_max" initialSpikes="0" />
+  </neurons>
+  <synapses>
+    <synapse source="in1" target="min_gate" />
+    <synapse source="in1" target="diff_gate" />
+    <synapse source="in2" target="min_gate" />
+    <synapse source="in2" target="diff_gate" />
+    <synapse source="min_gate" target="out_min" />
+    <synapse source="min_gate" target="out_max" />
+    <synapse source="diff_gate" target="out_max" />
+  </synapses>
+</snpSystem>
+```

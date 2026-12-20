@@ -1,0 +1,50 @@
+{
+    "adapter_path": "adapters/qwen25-coder-7b-kp",
+    "batch_size": 2,
+    "clear_cache_threshold": 0,
+    "config": "lora_qwen7b.yaml",
+    "data": "data/mlx_kp_snp_v200",
+    "fine_tune_type": "lora",
+    "grad_accumulation_steps": 4,
+    "grad_checkpoint": true,
+    "iters": 3376,
+    "learning_rate": 2e-05,
+    "lora_parameters": {
+        "rank": 16,
+        "scale": 20.0,
+        "dropout": 0.05
+    },
+    "lr_schedule": {
+        "name": "cosine_decay",
+        "warmup": 40,
+        "arguments": [
+            2e-05,
+            804,
+            1e-06
+        ]
+    },
+    "mask_prompt": true,
+    "max_seq_length": 4096,
+    "model": "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit",
+    "num_layers": 16,
+    "optimizer": "adamw",
+    "optimizer_config": {
+        "adam": {},
+        "adamw": {},
+        "muon": {},
+        "sgd": {},
+        "adafactor": {}
+    },
+    "project_name": null,
+    "report_to": null,
+    "resume_adapter_file": null,
+    "save_every": 800,
+    "seed": 42,
+    "steps_per_eval": 800,
+    "steps_per_report": 20,
+    "test": false,
+    "test_batches": 500,
+    "train": true,
+    "trust_remote_code": false,
+    "val_batches": -1
+}

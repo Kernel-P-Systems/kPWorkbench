@@ -1,0 +1,17 @@
+```
+type Pub {
+  max {
+    m -> m (Subscriber).
+  }
+}
+
+type Subscriber {
+}
+
+pub {4m} (Pub).
+s1 {} (Subscriber).
+s2 {} (Subscriber).
+
+pub - s1.
+pub - s2.
+```

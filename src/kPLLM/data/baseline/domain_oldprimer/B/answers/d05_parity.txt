@@ -1,0 +1,25 @@
+```kpl
+type Counter {
+  a, a -> {} .
+  a -> p .
+  p -> {} .
+}
+
+type Result {
+  p -> even .
+  even -> {} .
+}
+
+type ResultOdd {
+  p -> odd .
+  odd -> {} .
+}
+
+in1 { 11a } (Counter) .
+in2 { 8a } (Counter) .
+r1 { } (ResultOdd) .
+r2 { } (Result) .
+
+in1 - r1 .
+in2 - r2 .
+```

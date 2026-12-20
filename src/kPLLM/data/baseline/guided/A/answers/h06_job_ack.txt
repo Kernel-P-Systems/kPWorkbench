@@ -1,0 +1,18 @@
+```
+type Pr {
+  max {
+    job -> job (Wk) .
+  }
+}
+
+type Wk {
+  max {
+    job -> done, ack (Pr) .
+  }
+}
+
+pr {3job} (Pr) .
+w {} (Wk) .
+
+pr - w .
+```

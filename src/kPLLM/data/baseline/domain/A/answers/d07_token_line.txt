@@ -1,0 +1,15 @@
+```
+type W1 {
+  token -> token (W2) .
+}
+
+type W2 {
+  token -> token (W3) .
+}
+
+type W3 {
+}
+
+w1 {token} (W1) - w2 {} (W2) .
+w2 - w3 {} (W3) .
+```

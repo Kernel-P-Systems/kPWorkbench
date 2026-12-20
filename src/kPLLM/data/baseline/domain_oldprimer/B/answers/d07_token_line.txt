@@ -1,0 +1,15 @@
+```kpl
+type Worker {
+  token -> token .
+}
+
+type End {
+  token -> {} .
+}
+
+w1 { token } (Worker) .
+w2 { } (Worker) .
+w3 { } (End) .
+
+w1 - w2 - w3 .
+```

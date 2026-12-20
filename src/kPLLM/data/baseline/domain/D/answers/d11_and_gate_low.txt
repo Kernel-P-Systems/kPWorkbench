@@ -1,0 +1,25 @@
+```kpl
+type In {
+  choice {
+    =hi : hi -> hi (Gate) .
+  }
+}
+
+type Gate {
+  choice {
+    =2hi : 2hi -> hi (Out) .
+  }
+}
+
+type Out {
+}
+
+in1 {hi} (In) .
+in2 {} (In) .
+gate {} (Gate) .
+out {} (Out) .
+
+in1 - gate .
+in2 - gate .
+gate - out .
+```

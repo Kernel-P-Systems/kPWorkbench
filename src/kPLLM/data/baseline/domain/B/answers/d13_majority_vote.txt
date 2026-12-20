@@ -1,0 +1,21 @@
+```kpl
+type Voter {}
+type Tally {
+  2yes -> accepted (Tally) .
+}
+
+v1 {yes} (Voter) .
+v2 {no} (Voter) .
+v3 {no} (Voter) .
+t {} (Tally) .
+
+v1 - t .
+v2 - t .
+v3 - t .
+
+t {
+  yes, yes -> accepted .
+  yes, no -> {} .
+  no, no -> rejected .
+}
+```

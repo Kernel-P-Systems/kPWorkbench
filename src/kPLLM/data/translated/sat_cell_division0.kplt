@@ -1,0 +1,40 @@
+/* Translated from plingua_examples/sat_cell_division0.pli: SAT solver family with active membranes, instance n=4 variables and m=4 clauses (x_i_j = variable j positive in clause i, nx_i_j = negative) */
+#define n = 4, m = 4, T = 22
+
+type Env {}
+
+type Skin {
+	max {
+		d_$k$ -> d_$k+1$ . : 1 <= k <= T
+	}
+	choice { <t : c_$m+1$ -> t, Yes (Env) . }
+	choice { <t : d_$T+1$ -> No (Env) . }
+}
+
+type Cell {
+	choice {
+		<pos & <neg : d_$k$ -> [d_$k+1$, pos][d_$k+1$, neg] . : 1 <= k <= n
+	}
+	max {
+		>=pos : x_$i$_1 -> r_$i$ . : 1 <= i <= m
+		>=neg : nx_$i$_1 -> r_$i$ . : 1 <= i <= m
+		>=neg : x_$i$_1 -> {} . : 1 <= i <= m
+		>=pos : nx_$i$_1 -> {} . : 1 <= i <= m
+		>=pos | >=neg : x_$i$_$j$ -> x_$i$_$j-1$ . : 1 <= i <= m, 2 <= j <= n
+		>=pos | >=neg : nx_$i$_$j$ -> nx_$i$_$j-1$ . : 1 <= i <= m, 2 <= j <= n
+		d_$n+1$ -> c_1 .
+	}
+	max {
+		pos -> {} .
+		neg -> {} .
+	}
+	max {
+		c_$i$, r_$i$ -> c_$i+1$ . : 1 <= i <= m
+	}
+	choice { c_$m+1$ -> c_$m+1$ (Skin) . }
+}
+
+env {} (Env) .
+skin {d_1} (Skin) .
+cell {d_1, x_1_1, x_1_2, nx_2_1, x_2_3, nx_3_2, x_3_4, nx_4_3, nx_4_4, x_4_1} (Cell) .
+env - skin - cell .

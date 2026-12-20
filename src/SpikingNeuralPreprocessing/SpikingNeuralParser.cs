@@ -10,7 +10,7 @@ namespace SpikingNeuralPreprocessing;
 
 public class SpikingNeuralParser
 {
-    public void Parse(string sourceFilePath, string destinationFilePath)
+    public void Parse(string sourceFilePath, string destinationFilePath, string kplFilePath = null)
     {
         if (!File.Exists(sourceFilePath))
         {
@@ -62,7 +62,16 @@ public class SpikingNeuralParser
         {
             Console.WriteLine($"An error occurred during parsing: {ex.Message}");
         }
-        kpsGenerator.TransformXmlToKps(Path.GetFullPath(@"C:\PhD\Target.kpl"), generatedXml);
+        if (generatedXml != null)
+        {
+            kpsGenerator.TransformXmlToKps(kplFilePath ?? DefaultKplPath(destinationFilePath), generatedXml);
+        }
+    }
+
+    private static string DefaultKplPath(string xmlFilePath)
+    {
+        string kplPath = Path.ChangeExtension(xmlFilePath, ".kpl");
+        return string.Equals(kplPath, xmlFilePath, StringComparison.OrdinalIgnoreCase) ? xmlFilePath + ".kpl" : kplPath;
     }
 
     private List<Neuron> ParseSnapseFile(string filePath)

@@ -1,0 +1,16 @@
+```
+<snpSystem type="weighted" outputNeuron="out">
+  <alphabet><spike symbol="a" /></alphabet>
+  <neurons>
+    <neuron id="src" initialSpikes="2">
+      <rules>
+        <rule regex="a" consumed="1" produced="1" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="out" initialSpikes="0" />
+  </neurons>
+  <synapses>
+    <synapse source="src" target="out" weight="3" />
+  </synapses>
+</snpSystem>
+```

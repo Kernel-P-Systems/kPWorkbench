@@ -1,0 +1,18 @@
+```
+type Pool {
+  choice {
+    =3tok & >=4tok: 3tok -> 3tok (W1).
+    =4tok: 4tok -> 4tok (W2).
+  }
+}
+
+type Worker {
+}
+
+pool {7tok} (Pool).
+w1 {} (Worker).
+w2 {} (Worker).
+
+pool - w1.
+pool - w2.
+```

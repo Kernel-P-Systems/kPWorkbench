@@ -1,0 +1,7 @@
+```kpl
+type Cell {
+  a -> [a] [a] .
+}
+
+c0 {a} (Cell) .
+```

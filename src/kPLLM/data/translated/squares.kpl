@@ -1,0 +1,45 @@
+/* Translated from Example2_Squares.pli: membrane 4 ends with n*n copies of c for a non-deterministic n */
+type M1 {}
+type M2 {
+	max {
+		<z : b -> b, c (M4) .
+	}
+	max {
+		>=z : a -> a (M1) .
+		>=z : b -> b (M1) .
+	}
+	max {
+		=f : f -> a, z .
+	}
+	max {
+		bp -> b .
+		2f -> f .
+	}
+	max {
+		z -> # .
+	}
+}
+type M3 {
+	max {
+		>=a : f -> 2f .
+	}
+	choice {
+		a -> bp, z .
+		a -> a, bp .
+	}
+	max {
+		>=z : f -> f (M2) .
+		>=z : bp -> bp (M2) .
+	}
+	max {
+		z -> # .
+	}
+}
+type M4 {}
+m1 {} (M1) .
+m2 {} (M2) .
+m3 {a, f} (M3) .
+m4 {} (M4) .
+m1 - m2 .
+m2 - m3 .
+m2 - m4 .

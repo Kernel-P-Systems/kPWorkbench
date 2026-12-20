@@ -1,0 +1,16 @@
+```
+type Calc {
+  choice {
+    >=5a: 5a -> q (Calc).
+  }
+  max {
+    <5a & >=0a: a -> r (Calc).
+  }
+  choice {
+    =3q & =2r: q -> q.
+    =3q & =2r: r -> r.
+  }
+}
+
+calc {17a} (Calc).
+```

@@ -1,0 +1,37 @@
+```
+type In1 {
+  max {
+    a -> a (R1).
+    even -> even (R1).
+  }
+}
+
+type In2 {
+  max {
+    a -> a (R2).
+    odd -> odd (R2).
+  }
+}
+
+type R1 {
+  choice {
+    even, a -> odd.
+    odd, a -> even.
+  }
+}
+
+type R2 {
+  choice {
+    even, a -> odd.
+    odd, a -> even.
+  }
+}
+
+in1 {11a, even} (In1).
+in2 {8a, odd} (In2).
+r1 {} (R1).
+r2 {} (R2).
+
+in1 - r1.
+in2 - r2.
+```

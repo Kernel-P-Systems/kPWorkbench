@@ -1,0 +1,15 @@
+```
+@model<spiking_psystems>
+
+def main()
+{
+    @mu = in1, in2, out_min;
+    @ms(in1) = a*4;
+    @ms(in2) = a*6;
+    @marcs = (in1, out_min);
+    @marcs += (in2, out_min);
+
+    [a --> a] 'in1 :: 0;
+    [a --> a] 'in2 :: 1;
+}
+```

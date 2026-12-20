@@ -103,7 +103,7 @@ internal class PLinguaToRawXmlVisitor : PLinguaSNPBaseVisitor<object>
 
         string rawGuard = context.guard() != null ? context.guard().GetText().Trim('"') : "";
         string regex = string.IsNullOrEmpty(rawGuard) ? lhsMultiset : rawGuard;
-        string delay = context.delay()?.GetText().TrimStart('+') ?? "0";
+        string delay = context.delay()?.GetText().TrimStart(':', '+') ?? "0";
 
         var rule = new XElement("rule",
             new XAttribute("regex", regex),

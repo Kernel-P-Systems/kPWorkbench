@@ -1,0 +1,16 @@
+```kpl
+type Worker {}
+
+type Pool {
+  choice {
+    tok -> tok (Worker) .
+  }
+}
+
+pool {7tok} (Pool) .
+w1 {} (Worker) .
+w2 {} (Worker) .
+
+pool - w1 .
+pool - w2 .
+```

@@ -1,0 +1,13 @@
+```
+#define n = 4
+
+type Cell {
+  max {
+    x -> y .
+  }
+}
+
+c$i$ {x} (Cell) . : 1<=i<=n
+
+c$i$ - c$i+1$ . : 1<=i<n
+```

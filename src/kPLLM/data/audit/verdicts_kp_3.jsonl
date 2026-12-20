@@ -1,0 +1,15 @@
+{"key": "kp|3ac2917ed852|82887cb4135958c5", "verdict": "incomplete", "problem": "The request says E divides 'when pos is present' though the target consumes pos on the left side (`pos, d_i -> ...`), and it calls the x_0/y_0 rules 'in the undivided membrane' without stating the explicit `<pos & <neg & <plus & <neu` guard."}
+{"key": "kp|2af9718d09ae|d2c02552553bf9bc", "verdict": "incomplete", "problem": "No rules are given for SN1..SN10, and the wiring is only summarised as 'the usual wiring' instead of listing all eleven links."}
+{"key": "kp|f1190d2ca35b|153bf08ba9382a54", "verdict": "ok", "problem": ""}
+{"key": "kp|094cecd55b3c|69782f7019cc3637", "verdict": "incomplete", "problem": "The Skin and Cell rules are only summarised (delay counters, pos/neg toggle, counting d), so their guards, index ranges and block structure cannot be reproduced."}
+{"key": "kp|8e71e05abb40|eac0f1b34bc6ccfe", "verdict": "incomplete", "problem": "The request omits Output's `start -> step` rule and the left side `a` of the x-test rules, and does not say the test block comes before the division block (it implies the opposite order)."}
+{"key": "kp|e3f3a4553d9a|e9d95771cf391ef7", "verdict": "ok", "problem": ""}
+{"key": "kp|8109f53ccea6|ab47af0d0f2a1bc3", "verdict": "ok", "problem": ""}
+{"key": "kp|e3f3a4553d9a|e590f59f6da379ed", "verdict": "ok", "problem": ""}
+{"key": "kp|66052275b556|a5ef1d89e0b33852", "verdict": "ok", "problem": ""}
+{"key": "kp|f12e13ddf15b|8a36c6fe184832aa", "verdict": "ok", "problem": ""}
+{"key": "kp|30bf22caadb4|c0d996f5b32f2f26", "verdict": "ok", "problem": ""}
+{"key": "kp|d672a341184f|d6636f01f4345f98", "verdict": "ok", "problem": ""}
+{"key": "kp|7d62c0009a59|f2f164bae026a3f5", "verdict": "ok", "problem": ""}
+{"key": "kp|7d62c0009a59|04e632bde001d9c0", "verdict": "incomplete", "problem": "The request does not give the range of i for Add's merge rules (0..14) or say that Add uses plain sequential rules with no strategy block."}
+{"key": "kp|f1190d2ca35b|5f6516efef3b0e50", "verdict": "incomplete", "problem": "The neuron rules (guards, consumption, targets) and the specific links are not given; it only says 'choice rules on a' and 'links with index ranges'."}

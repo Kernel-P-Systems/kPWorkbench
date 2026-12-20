@@ -1,0 +1,8 @@
+```kpl
+type Calc {
+  =5a : 5a -> q, r .
+  >=a : a -> {} .
+}
+
+calc {17a} (Calc) .
+```

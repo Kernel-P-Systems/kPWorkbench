@@ -1,0 +1,39 @@
+type t_in {
+}
+
+type t_out {
+}
+
+type t_c1 {
+    choice {
+        =2a : 1a -> 1a (t_c2), 1a (t_c3) .
+        =1a : 1a -> .
+    }
+}
+
+type t_c2 {
+    choice {
+        =1a : 1a -> 1a (t_c1), 1a (t_c3) .
+        =1a : 1a -> 1a (t_c1), 1a (t_c3) .
+    }
+}
+
+type t_c3 {
+    choice {
+        =3a : 3a -> 1a (t_out) .
+        =1a : 1a -> 1a (t_out) .
+        =2a : 2a -> .
+    }
+}
+
+in {} (t_in) .
+out {} (t_out) .
+c1 {2a} (t_c1) .
+c2 {1a} (t_c2) .
+c3 {3a} (t_c3) .
+
+c1 - c2 .
+c1 - c3 .
+c2 - c1 .
+c2 - c3 .
+c3 - out .

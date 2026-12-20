@@ -1,0 +1,15 @@
+{"key": "kp|f02a89032897|68879a0289d28728", "verdict": "wrong", "problem": "Says the three modules are chained, but the target's modules are disjoint with no links between them; it also omits every rule, initial multiset and link."}
+{"key": "kp|f02a89032897|b07c2f1a43fa89b5", "verdict": "ok", "problem": ""}
+{"key": "kp|d0be1ddf5b8e|ed0ac021ea3d8445", "verdict": "incomplete", "problem": "Omits every rule of L0..L3, the index ranges of the m1/m2/m3 instances and the links between the m instances."}
+{"key": "kp|24222d4d5f70|c86368fdb02a2eaa", "verdict": "incomplete", "problem": "Omits the >=threshold c rule that consumes b_i, the >=x_i guard on the receiver rule, the choice blocks, the instance names and the initial multisets (b_i in the hub, x_i in the receivers)."}
+{"key": "kp|64a6db6fe1f3|075e6be33f960327", "verdict": "incomplete", "problem": "Omits the rule details (the hub sends a_i to t2, the receivers return b_i with i copies of c), the choice blocks, the instance names and the initial multisets (b1..b3, x_i)."}
+{"key": "kp|f52ebf4c761a|d6cf3fedb86f9547", "verdict": "incomplete", "problem": "Omits the rule details (the hub sends a_i, the receivers return b_i with i copies of c), the choice blocks, the instance names and the initial multisets."}
+{"key": "kp|61c8aaf1213c|b8b15a3db2af2971", "verdict": "incomplete", "problem": "Omits the hub rules, the right-hand sides of the return rules (b_i and i copies of c), the instances, their multisets and the links."}
+{"key": "kp|acf606c960e0|12f54a6181a33a98", "verdict": "incomplete", "problem": "Omits all T1 and T2 rules and blocks, the T0/T1 types and instances, and the multisets of the t2_i instances."}
+{"key": "kp|d54f0c478ce6|c0aa5fbd9e432bbe", "verdict": "incomplete", "problem": "Omits all rules of T1 and T2, the t0 and t1 instances with their multisets, and which b marks each t2_i holds."}
+{"key": "kp|8aecb3277bd2|67e80349ac9128ea", "verdict": "ok", "problem": ""}
+{"key": "kp|2cba56649f89|bfbb9cb44da33391", "verdict": "incomplete", "problem": "Does not say how W's max rules are split into blocks (the target has separate ordered max blocks for edges, forbids, bb creation, e deletion, timer and ok), and block order changes semantics."}
+{"key": "kp|2268ae4ceae1|1a3535ccb4dcfb20", "verdict": "incomplete", "problem": "Omits the instance names (termA, termB, add), the links, the Term max block and the fact that the Add rule is a plain rule outside any block."}
+{"key": "kp|b6b6d28f494b|c0a7c73c61cfc8e4", "verdict": "ok", "problem": ""}
+{"key": "kp|2cba56649f89|089a9737cf2702de", "verdict": "ok", "problem": ""}
+{"key": "kp|2f12e3fc4929|5d9cd4d74bfd37f1", "verdict": "incomplete", "problem": "Omits the !r_i guards, the daughter contents (a and r_i in both daughters), the choice blocks and the 2step product of the final Output rule."}

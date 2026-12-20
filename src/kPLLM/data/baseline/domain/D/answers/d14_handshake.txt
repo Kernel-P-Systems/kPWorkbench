@@ -1,0 +1,16 @@
+```kpl
+type Client {
+  max {
+    connect -> - (Server) .
+  }
+  max {
+    hello -> hello (Server) .
+  }
+}
+
+type Server {
+}
+
+c {connect, hello} (Client) .
+s {} (Server) .
+```

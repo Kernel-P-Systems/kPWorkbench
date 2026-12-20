@@ -1,0 +1,54 @@
+/* Translated from Sat_tissue_separation.pli: tissue P system with cell separation (approximated by division) deciding SAT for 3 variables and the clauses (x1 | !x2) & (x2 | x3) */
+// G = assignment cell (cell 1), C2 = decision cell (cell 2), C3 = input and timer cell (cell 3), E = environment.
+// x_i_j / nx_i_j: variable i occurs positively / negated in clause j.
+#define n = 3, m = 2
+
+type E { }
+
+type C3 {
+	max {
+		x_$i$_$j$ -> x_$i$_$j$ (G) . : 1<=i<=n, 1<=j<=m
+		nx_$i$_$j$ -> nx_$i$_$j$ (G) . : 1<=i<=n, 1<=j<=m
+		go -> v_1 (G) .
+	}
+	// timer: after beta_$3*n+2*m+2$ all assignment cells had time to report
+	max {
+		beta_$i$ -> beta_$i+1$ . : 0<=i<=3*n+2*m+1
+		beta_$3*n+2*m+2$ -> done (C2) . : n<=i<=n
+	}
+}
+
+type C2 {
+	max {
+		>=ok : done -> yes (E) .
+		<ok : done -> no (E) .
+	}
+}
+
+type G {
+	// the separation of the original is approximated by a division: variable i becomes true in one copy and false in the other
+	choice {
+		v_$i$ -> [T_$i$, v_$i+1$][F_$i$, v_$i+1$] . : 1<=i<=n
+	}
+	max {
+		v_$n+1$ -> E_1 . : n<=i<=n
+	}
+	// clause j is satisfied by a true variable occurring positively or a false variable occurring negated
+	choice {
+		>=T_$i$ & >=x_$i$_$j$ : E_$j$ -> E_$j+1$ . : 1<=i<=n, 1<=j<=m
+		>=F_$i$ & >=nx_$i$_$j$ : E_$j$ -> E_$j+1$ . : 1<=i<=n, 1<=j<=m
+	}
+	max {
+		E_$m+1$ -> ok (C2) . : m<=j<=m
+	}
+}
+
+env {} (E) .
+c2 {} (C2) .
+c3 {x_1_1, nx_2_1, x_2_2, x_3_2, go, beta_0} (C3) .
+g {} (G) .
+
+c2 - env .
+g - c2 .
+g - c3 .
+c3 - c2 .

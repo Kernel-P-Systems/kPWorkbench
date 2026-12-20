@@ -1,0 +1,23 @@
+type In {
+  max {
+    a -> a (Add).
+  }
+}
+
+type Add {
+  max {
+    a -> s (Out).
+  }
+}
+
+type Out {
+}
+
+in1 {3a} (In).
+in2 {4a} (In).
+add {} (Add).
+out {} (Out).
+
+in1 - add.
+in2 - add.
+add - out.

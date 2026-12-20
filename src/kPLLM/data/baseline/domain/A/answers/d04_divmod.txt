@@ -1,0 +1,12 @@
+```
+type Calc {
+  max {
+    >=5a: 5a -> q .
+  }
+  max {
+    a -> r .
+  }
+}
+
+calc {17a} (Calc) .
+```

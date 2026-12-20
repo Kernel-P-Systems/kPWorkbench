@@ -1,0 +1,47 @@
+/* Translated from sat_cell_division1.pli: deterministic cell-like SAT solver with membrane division, answers in lowercase yes/no (2 variables, 2 clauses) */
+#define n = 2, m = 2
+
+type Env {}
+
+type Skin {
+	max {
+		d_$k$ -> d_$k+1$ . : n <= k <= 3*n+2*m+2
+		c_$m+1$ -> c_$m+2$, t .
+	}
+	choice { <pos & <neg : t -> pos, t (Env) . }
+	choice { <pos & <neg : d_$3*n+2*m+3$ -> pos, no (Env) . }
+	choice { pos, c_$m+2$ -> neg, yes (Env) . }
+}
+
+type Cell {
+	max {
+		>=pos : x_$i$_1 -> r_$i$_1 . : 1 <= i <= m
+		>=neg : nx_$i$_1 -> r_$i$_1 . : 1 <= i <= m
+		>=neg : x_$i$_1 -> {} . : 1 <= i <= m
+		>=pos : nx_$i$_1 -> {} . : 1 <= i <= m
+		>=pos | >=neg : x_$i$_$j$ -> x_$i$_$j-1$ . : 1 <= i <= m, 2 <= j <= n
+		>=pos | >=neg : nx_$i$_$j$ -> nx_$i$_$j-1$ . : 1 <= i <= m, 2 <= j <= n
+		r_$i$_$k$ -> r_$i$_$k+1$ . : 1 <= i <= m, 1 <= k <= 2*n-1
+		pos, d_$k$ -> u_$k$ . : 1 <= k <= n-1
+		neg, d_$k$ -> u_$k$ . : 1 <= k <= n-1
+		pos, d_$n$ -> d_$n$ (Skin), g_$n$ .
+		neg, d_$n$ -> d_$n$ (Skin), g_$n$ .
+		u_$k$ -> d_$k+1$ . : 1 <= k <= n-1
+		g_$k$ -> g_$k+1$ . : n <= k <= 3*n-3
+		g_$3*n-2$ -> go .
+		go -> pos, c_1 .
+		pos, r_1_$2*n$ -> neg, rf .
+		neg, rf -> pos, r_0_$2*n$ .
+		>=neg : r_$i$_$2*n$ -> r_$i-1$_$2*n$ . : 1 <= i <= m
+		>=neg : c_$k$ -> c_$k+1$ . : 1 <= k <= m
+		>=pos : c_$m+1$ -> c_$m+1$ (Skin) .
+	}
+	choice {
+		<pos & <neg : d_$k$ -> [d_$k$, pos][d_$k$, neg] . : 1 <= k <= n
+	}
+}
+
+env {} (Env) .
+m1 {} (Skin) .
+m2 {d_1, x_1_1, x_1_2, nx_2_1, x_2_2} (Cell) .
+env - m1 - m2 .

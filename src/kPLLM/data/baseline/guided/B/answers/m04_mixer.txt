@@ -1,0 +1,24 @@
+```
+type PA {
+  max {
+    a -> a (Mix) .
+  }
+}
+type PB {
+  max {
+    b -> b (Mix) .
+  }
+}
+type Mix {
+  max {
+    a, b -> c .
+  }
+}
+
+pa {6a} (PA) .
+pb {3b} (PB) .
+mix {} (Mix) .
+
+pa - mix .
+pb - mix .
+```

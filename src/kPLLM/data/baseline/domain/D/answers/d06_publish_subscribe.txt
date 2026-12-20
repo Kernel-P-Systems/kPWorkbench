@@ -1,0 +1,18 @@
+type Pub {
+  max {
+    m -> m (Sub1), m (Sub2).
+  }
+}
+
+type Sub1 {
+}
+
+type Sub2 {
+}
+
+pub {4m} (Pub).
+s1 {} (Sub1).
+s2 {} (Sub2).
+
+pub - s1.
+pub - s2.

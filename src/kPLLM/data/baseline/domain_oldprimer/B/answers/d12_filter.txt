@@ -1,0 +1,16 @@
+```kpl
+type Input {
+  a -> {} .
+  b -> b (Output) .
+  c -> c (Output) .
+}
+
+type Output {
+  b, c -> {} .
+}
+
+inp { 4a, 6b, 5c } (Input) .
+out { } (Output) .
+
+inp - out .
+```

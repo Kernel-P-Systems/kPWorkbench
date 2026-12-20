@@ -1,0 +1,24 @@
+type In {
+  max {
+    a -> a (Match).
+    b -> b (Match).
+  }
+}
+
+type Match {
+  max {
+    a, b -> m (Out).
+  }
+}
+
+type Out {
+}
+
+in1 {5a} (In).
+in2 {3b} (In).
+match {} (Match).
+out {} (Out).
+
+in1 - match.
+in2 - match.
+match - out.

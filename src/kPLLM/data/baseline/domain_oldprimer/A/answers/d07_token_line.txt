@@ -1,0 +1,23 @@
+```
+type Start {
+  choice {
+    token -> token (Middle).
+  }
+}
+
+type Middle {
+  choice {
+    token -> token (End).
+  }
+}
+
+type End {
+}
+
+w1 {token} (Start).
+w2 {} (Middle).
+w3 {} (End).
+
+w1 - w2.
+w2 - w3.
+```

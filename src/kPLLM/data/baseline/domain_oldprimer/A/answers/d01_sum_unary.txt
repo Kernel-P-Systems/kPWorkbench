@@ -1,0 +1,20 @@
+```
+type In {
+  choice {
+    a -> a (Out).
+  }
+}
+
+type Out {
+  choice {
+    =7a: 7a -> 7s.
+  }
+}
+
+in1 {3a} (In).
+in2 {4a} (In).
+out {} (Out).
+
+in1 - out.
+in2 - out.
+```

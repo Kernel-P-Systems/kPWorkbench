@@ -1,0 +1,15 @@
+```
+type ClockType {
+	choice {
+		=go : go -> tick (Log) .
+	}
+}
+
+type LogType {
+}
+
+clk {5go} (ClockType) .
+log {} (LogType) .
+
+clk - log .
+```

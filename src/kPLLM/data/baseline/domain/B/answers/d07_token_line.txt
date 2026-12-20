@@ -1,0 +1,18 @@
+```kpl
+type Start {
+  token -> token (Mid) .
+}
+
+type Mid {
+  token -> token (End) .
+}
+
+type End {}
+
+w1 {token} (Start) .
+w2 {} (Mid) .
+w3 {} (End) .
+
+w1 - w2 .
+w2 - w3 .
+```

@@ -1,0 +1,67 @@
+{"suite": "snp", "split": "train", "index": 20, "id": "05035037bba9", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 21, "id": "05035037bba9", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 22, "id": "05035037bba9", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 23, "id": "05035037bba9", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 38, "id": "fe0442dae6f6", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 39, "id": "fe0442dae6f6", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 40, "id": "fe0442dae6f6", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 41, "id": "fe0442dae6f6", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 42, "id": "1803f9314238", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O4', 'O5']"}
+{"suite": "snp", "split": "train", "index": 42, "id": "1803f9314238", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 43, "id": "1803f9314238", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O4', 'O5']"}
+{"suite": "snp", "split": "train", "index": 43, "id": "1803f9314238", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 44, "id": "1803f9314238", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O4', 'O5']"}
+{"suite": "snp", "split": "train", "index": 44, "id": "1803f9314238", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 45, "id": "a5cb3a13afdd", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 46, "id": "a5cb3a13afdd", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 47, "id": "a5cb3a13afdd", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 56, "id": "0ae33d6d9b6a", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O3']"}
+{"suite": "snp", "split": "train", "index": 57, "id": "0ae33d6d9b6a", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O3']"}
+{"suite": "snp", "split": "train", "index": 104, "id": "1fa313fdf961", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 105, "id": "1fa313fdf961", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 106, "id": "1fa313fdf961", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 107, "id": "3089132ec697", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O4', 'O5']"}
+{"suite": "snp", "split": "train", "index": 107, "id": "3089132ec697", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 108, "id": "3089132ec697", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O4', 'O5']"}
+{"suite": "snp", "split": "train", "index": 108, "id": "3089132ec697", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 109, "id": "3089132ec697", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O4', 'O5']"}
+{"suite": "snp", "split": "train", "index": 109, "id": "3089132ec697", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 110, "id": "3089132ec697", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O4', 'O5']"}
+{"suite": "snp", "split": "train", "index": 110, "id": "3089132ec697", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 111, "id": "466807e59cb7", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 112, "id": "466807e59cb7", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 113, "id": "466807e59cb7", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 114, "id": "466807e59cb7", "check": "match", "severity": "warning", "detail": "request names 75% of the neurons; missing e.g. ['N4', 'N5']"}
+{"suite": "snp", "split": "train", "index": 115, "id": "766d3828d229", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O7']"}
+{"suite": "snp", "split": "train", "index": 116, "id": "766d3828d229", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O7']"}
+{"suite": "snp", "split": "train", "index": 117, "id": "766d3828d229", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O7']"}
+{"suite": "snp", "split": "train", "index": 125, "id": "f8d3808dc176", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 126, "id": "f8d3808dc176", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 127, "id": "f8d3808dc176", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 128, "id": "f8d3808dc176", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 137, "id": "3ad9a690861e", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 138, "id": "3ad9a690861e", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 139, "id": "3ad9a690861e", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "train", "index": 140, "id": "3ad9a690861e", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 15, "id": "0fe8d1d362eb", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O24', 'O25', 'O26', 'O27']"}
+{"suite": "snp", "split": "val", "index": 16, "id": "0fe8d1d362eb", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O24', 'O25', 'O26', 'O27']"}
+{"suite": "snp", "split": "val", "index": 17, "id": "0fe8d1d362eb", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O24', 'O25', 'O26', 'O27']"}
+{"suite": "snp", "split": "val", "index": 24, "id": "fcd3bdbadc68", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 25, "id": "fcd3bdbadc68", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 26, "id": "fcd3bdbadc68", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 33, "id": "e94df2379589", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 34, "id": "e94df2379589", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 35, "id": "e94df2379589", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 36, "id": "e94df2379589", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 43, "id": "04f339073ccb", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O3']"}
+{"suite": "snp", "split": "val", "index": 44, "id": "04f339073ccb", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O3']"}
+{"suite": "snp", "split": "val", "index": 45, "id": "04f339073ccb", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O3']"}
+{"suite": "snp", "split": "val", "index": 46, "id": "04f339073ccb", "check": "form", "severity": "warning", "detail": "source inconsistency: neurons listed without a definition block: ['O3']"}
+{"suite": "snp", "split": "val", "index": 55, "id": "cf6884acc03b", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 56, "id": "cf6884acc03b", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 57, "id": "cf6884acc03b", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 58, "id": "cf6884acc03b", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 63, "id": "621dd8a596b4", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 64, "id": "621dd8a596b4", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 65, "id": "621dd8a596b4", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}
+{"suite": "snp", "split": "val", "index": 66, "id": "621dd8a596b4", "check": "form", "severity": "warning", "detail": "source inconsistency: outputNeuron 'out' is not a declared neuron"}

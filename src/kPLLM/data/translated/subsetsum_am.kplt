@@ -1,0 +1,44 @@
+/* Translated from subsetsum.pli: active-membrane solver for Subset Sum (Perez-Jimenez & Riscos-Nunez), 3 items (2,3,1) and target 3 */
+#define n = 3, k = 3, t = 24
+
+type Env { }
+
+type S {
+	max {
+		z_$i$ -> z_$i+1$ . : 0<=i<=t-1
+		z_$t$ -> d_1, No_0 .
+		d_1 -> pos .
+		>=pos : No_0 -> No .
+		pos, Yes -> Yes (Env) .
+		pos, No -> No (Env) .
+	}
+}
+
+type E {
+	max {
+		<pos & <neg : d_$i$ -> [neg, q][pos, e_$i$] . : 0<=i<=n
+		pos, d_$i$ -> [e_$i+1$][pos, e_$i+1$] . : 0<=i<=n-1
+	}
+	max {
+		e_$i$ -> d_$i$ . : 0<=i<=n
+		<pos & <neg : x_0 -> ab_0 .
+		>=pos & >=e_$i$ : x_$j$ -> x_$j-1$ . : 0<=i<=n, 1<=j<=n
+		>=pos & >=e_$i$ : x_0 -> {} . : 0<=i<=n
+		>=neg : q -> q_0 .
+		>=neg : ab_0 -> a_0 .
+		>=neg : ab -> a .
+		neg, a_0 -> neu, f (S) .
+		neu, a -> neg, f (S) .
+		>=neg : q_$2*j$ -> q_$2*j+1$ . : 0<=j<=k
+		>=neu : q_$2*j+1$ -> q_$2*j+2$ . : 0<=j<=k-1
+		neg, q_$2*k+1$ -> Yes (S) .
+		neu, q_$2*k+1$ -> sharp (S) .
+		neg, q_$2*j+1$ -> neg, sharp (S) . : 0<=j<=k-1
+	}
+}
+
+env {} (Env) .
+s {z_0} (S) .
+e {e_0, 3ab, 2x_1, 3x_2, x_3} (E) .
+
+env - s - e .

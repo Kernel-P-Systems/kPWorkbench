@@ -1,0 +1,55 @@
+/* Translated from partition.pli: active-membrane solver for balanced 2-Partition (Gutierrez-Naranjo et al.), 3 items of weights 3,2,1 */
+#define n = 3, t = 14
+
+type Env { }
+
+type S {
+	max {
+		z_$i$ -> z_$i+1$ . : 1<=i<=t-1
+		z_$t$ -> d_1 .
+		d_1 -> pos .
+		>=pos : g_0 -> g .
+		g, fin -> {} .
+		<g_0 & <g & >=pos : pos -> sneg .
+		>=sneg : No_0 -> No .
+		sneg, Yes -> Yes (Env) .
+		sneg, No -> No (Env) .
+	}
+}
+
+type E {
+	max {
+		<pos & <neg & <neu & <plus : d_$i$ -> [neg, q][pos, e_$i$] . : 1<=i<=n
+		pos, d_$i$ -> [e_$i+1$][pos, e_$i+1$] . : 1<=i<=n-1
+	}
+	max {
+		e_$i$ -> d_$i$ . : 1<=i<=n
+		<pos & <neg & <neu & <plus : x_1 -> a_0 .
+		>=pos & >=e_$i$ : x_1 -> p_0 . : 1<=i<=n
+		>=pos & >=e_$i$ : x_$j$ -> x_$j-1$ . : 1<=i<=n, 2<=j<=n
+		>=pos : d_$n$ -> f .
+		>=neg : q -> q_0 .
+		>=neg : p_0 -> p .
+		>=neg : a_0 -> a .
+		>=neg : x_$j$ -> p . : 2<=j<=n
+		neg, g_1 -> neg, g_0 (S) .
+		neg, a -> neu, f (S) .
+		neu, p -> neg, f (S) .
+		>=neg : q_0 -> q_1 .
+		>=neu : q_1 -> q_0 .
+		neu, q_0 -> plus, No_0 (S), fin (S) .
+		>=neg : q_1 -> q_2, c .
+		neg, c -> neu, f (S) .
+		>=neu : q_2 -> q_3 .
+		neu, q_3 -> plus, Yes (S), fin (S) .
+		neg, q_3 -> plus, No_0 (S), fin (S) .
+		>=plus : p -> f .
+		>=plus : a -> f .
+	}
+}
+
+env {} (Env) .
+s {z_1} (S) .
+e {e_1, g_1, 3x_1, 2x_2, x_3} (E) .
+
+env - s - e .

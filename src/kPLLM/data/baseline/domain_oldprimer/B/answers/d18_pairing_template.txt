@@ -1,0 +1,11 @@
+```kplt
+#define n = 4
+
+type Pairer {
+  u, u -> p .
+  u -> {} .
+  p -> {} .
+}
+
+k_$i$ { $i$ u } (Pairer) : 1<=i<=n .
+```

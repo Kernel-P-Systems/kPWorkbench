@@ -1,0 +1,232 @@
+You write kP-Lingua models for kernel P systems from user requests.
+
+Language reference:
+# kP-Lingua primer
+
+kP-Lingua describes a kernel P (kP) system: a set of typed compartments (membranes) holding multisets of objects, rewriting rules, and links between compartments.
+
+## Statements
+
+A kP-Lingua file is a sequence of three statement kinds.
+
+1. Type definition: `type T { ...rules... }`. A type holds the rules shared by every compartment instance of that type. `type T {}` is a type without rules.
+2. Instance: `name {multiset} (T) .` creates a compartment `name` of type `T` with an initial multiset. `{}` is the empty multiset. Several instances may be comma-separated before the final `.`.
+3. Link: `a - b .` connects instances (chains like `a - b - c .` are allowed). `* (T)` as an operand stands for every instance of type `T`. An operand may also declare an instance inline: `NC1 - NC3 {} (C3) .`
+
+## Multisets
+
+Objects are identifiers; a multiplicity prefix is an integer: `3a` means three copies of `a`. Elements are comma-separated: `a, 2b, c`. In targeted positions on a rule's right-hand side, `{a, b} (T)` or `a (T)` sends objects to a linked compartment of type `T`; without a target the objects stay in the compartment.
+
+## Rules and execution strategies
+
+A rule is `[guard :] lhs -> rhs .`
+
+Right-hand sides:
+- `{}` empty (objects consumed)
+- `a, 2b (T), c` multisets, optionally targeted
+- `[x, y] (T) [z] (T)` membrane division into several new compartments
+- `#` dissolution of the compartment
+- `- (T)` creates a link to type `T`, `\- (T)` destroys it
+
+Guards are relational operators (`=`, `>=`, `<=`, `>`, `<`, `!=`) followed by a multiset, e.g. `>=3a`, `=b & <c`; `!a` means `a` is absent. Operands combine with `&` (and) and `|` (or); parentheses group.
+
+A type's rules are grouped into execution strategy blocks, applied in order:
+- plain rules (no block): sequence, applied one after another
+- `choice { ... }`: one applicable rule is chosen non-deterministically
+- `max { ... }`: applicable rules are applied maximally in parallel
+- `arbitrary { ... }`: any number of applicable rules is applied
+
+## Simulation semantics (kpw)
+
+- In one step each compartment applies its blocks in the order written, and each block sees the changes made by the blocks before it. Objects sent to other compartments arrive at the end of the step.
+- Plain rules (outside any block) are each applied at most once per step, in order. A plain rule that is not applicable also stops the plain rules after it, so wrap rules that must work independently in `max` or `choice` blocks.
+- `max` re-checks the guard after every application: `>=3a : 3a -> c` on 7 `a` gives 2 `c` and 1 `a`. `choice` applies one applicable rule once per step.
+- A rule whose target is a type picks a random linked compartment of that type each time it is applied. Use distinct types when delivery must be deterministic. `Seed=N` with N>0 makes a run reproducible; `Seed=0` is random.
+- A right-hand side may mix kept and targeted objects: `done, ack (Pr)` keeps `done` and sends `ack` to type `Pr`. Link creation `- (T)`, link destruction `\- (T)`, dissolution `#` and division must be the whole right-hand side.
+- Multisets are comma-separated on both sides of a rule: `a, b -> c`, never `a b -> c`.
+- Dissolution removes the compartment's links and discards its remaining objects; they are not passed to a parent.
+- Division `a -> [b][c] .` replaces the compartment by two new compartments of the same type, unnamed, each receiving a copy of the objects left unconsumed plus its own products. Division ends that compartment's step: only the blocks written before the division block run in that step.
+
+## Comments
+
+`/* ... */` and `// ...`.
+
+## Template extension (`.kplt`)
+
+A `.kplt` file is kP-Lingua with a preprocessing layer that expands to plain `.kpl`.
+- `#define n = 10, m = 2` declares integer constants (comma or space separated).
+- `$expr$` inside an identifier or multiplicity is replaced by the value of an integer expression over the constants and index variables, e.g. `a_$i+1$`, `=$k*100+1$a`.
+- A trailing `: 1<=i<=n, 1<=j<=n, i<j` after a rule, instance, or link repeats it for every index combination satisfying the constraints.
+- `@a_$i$:0<=i<=bits@` inside a multiset expands to the multiset `a_0, a_1, ..., a_bits`.
+- Layout pitfalls: everything after a rule's `: range` to the end of the line is read as the range, so put each indexed rule on its own line and never write `max { a_$i$ -> b . : 1<=i<=n }` on one line. An instance line can contain `@...@` iterators and plain objects, but not a `$expr$` index next to an iterator; use a second iterator for those objects.
+- `.kpl` is the fully expanded form: no `#define`, no `$...$`, no index constraints.
+
+
+Rules:
+- Reply with exactly one fenced code block holding the complete model, and nothing else.
+- Write plain kP-Lingua (.kpl) unless the request asks for a parameterised template; then use the template extension (.kplt).
+- Do not use #include.
+- A model needs type definitions, at least one instance with an initial multiset, and links between instances that must communicate.
+- Follow the style of the examples. Do not invent syntax that is in neither the reference nor the examples.
+
+=====
+
+Example 1 request: Write a kP-Lingua system with types C1..C8 (all rules inside choice blocks) and instances NC1..NC8, one per type, NC1 starting with 6a and the rest empty. C1 sends one a to C2 and one a to C3 when it has at least one a; C2 and C3 forward a single a to C4 (guard =a); C4, with exactly 2a, either sends a to C5 and a to C6, or 2a to each of C5 and C6; C5 passes a single a to C7 or deletes 2a; C6 passes 2a as a single a to C8 or deletes a single a; C7 and C8 have no rules. Links: NC1-NC2, NC1-NC3, NC2-NC4, NC3-NC4, NC4-NC5, NC4-NC6, NC5-NC7, NC6-NC8.
+Example 1 model (kpl):
+```
+type C1 {
+  choice {
+    >=a : a -> a (C2), a (C3) .
+  }
+} 
+	
+type C2 {
+  choice {
+    =a : a -> a (C4) .
+  }
+} 
+	
+type C3 {
+  choice {
+    =a : a -> a (C4) .
+  }
+} 
+	
+type C4 {
+  choice {
+    =2a : 2a -> a (C5), a (C6).
+    =2a : 2a -> 2a (C5), 2a (C6).
+  }
+} 
+	
+	
+type C5 {
+  choice {
+    =a  : a -> a (C7) .
+    =2a : 2a -> {} .
+  }
+} 
+	
+type C6 {
+  choice {
+    =2a : 2a -> a (C8) .
+    =a  : a -> {} .
+  }
+} 
+	
+type C7 {}
+	
+type C8 {}
+	
+	
+NC1 {6a} (C1) - NC2 {} (C2) .
+NC1 - NC3 {} (C3) .
+NC2 - NC4 {} (C4) .
+NC3 - NC4 .
+NC4 - NC5 {} (C5) .
+NC4 - NC6 {} (C6) .
+NC5 - NC7 {} (C7).
+NC6 - NC8 {} (C8).
+```
+
+Example 2 request: Write a kP-Lingua adder: types In1, In2, Add, Environment; instances in1 {2a}, in2 {3a}, add {}, environment {}; links in1-add, in2-add, add-environment. In1 and In2 forward a to Add (`=a`) or 2a to Add (`>=2a`), Add sends one a to Environment when it holds exactly 5a.
+Example 2 model (kpl):
+```
+type In1 {
+  choice {
+    =a:   a  -> a  (Add).
+    >=2a: 2a -> 2a (Add).
+  }
+}
+
+type In2 {
+  choice {
+    =a:   a  -> a  (Add).
+    >=2a:  2a -> 2a (Add).
+  }
+}
+
+type Add {
+  choice {
+    =5a:  a -> a (Environment).
+  }
+}
+
+type Environment {
+}
+
+in1 {2a} (In1).
+in2 {3a} (In2).
+add {} (Add).
+environment {} (Environment).
+
+in1 - add.
+in2 - add.
+add - environment.
+```
+
+Example 3 request: Write plain kP-Lingua for a spiking-neural-style system with types t_N0, t_N1, t_N2 (neurons with rules) and empty t_O3, t_N3; instances N0 {2a}, N1 {a, 2f, o}, N2 {3a, 2f, o}, O3 and N3 empty; links N0-N1, N0-N2, N1-N0, N1-N2, N2-O3. N0 either forwards a to N1 and N2 when it holds exactly 2a or deletes a when it holds exactly 1a; N1 and N2 run the a/o/f firing cycle with helper objects c, v_1, a_1 and b, as in the 'naturally greater than one' example.
+Example 3 model (kpl):
+```
+type t_N0 {
+    choice {
+        =2a : 1a -> 1a (t_N1), 1a (t_N2) .
+        =1a : 1a -> .
+    }
+}
+
+type t_N1 {
+    choice {
+        =1a & =1o : 1a -> 1a (t_N0), 1a (t_N2) .
+        =1a & =1o : 1a, 1o, 1f -> 1c, 1v_1, 1a_1 .
+        =1a_1 : 1c, 1v_1 -> 1f, 1o, 1a (t_N0), 1a (t_N2) .
+    }
+    max {
+        >=1a_1 : 1a -> .
+        =1a_1 : 1b -> 1a .
+    }
+    choice {
+        >=1a_1 : 1a_1 -> .
+    }
+    max {
+        =1f : 1a -> 1b .
+    }
+}
+
+type t_N2 {
+    choice {
+        =3a & =1o : 3a -> 1a (t_O3) .
+        =2a & =1o : 2a -> .
+        =1a & =1o : 1a, 1o, 1f -> 1c, 1v_1, 1a_1 .
+        =1a_1 : 1c, 1v_1 -> 1f, 1o, 1a (t_O3) .
+    }
+    max {
+        >=1a_1 : 1a -> .
+        =1a_1 : 1b -> 1a .
+    }
+    choice {
+        >=1a_1 : 1a_1 -> .
+    }
+    max {
+        =1f : 1a -> 1b .
+    }
+}
+
+type t_O3 { }
+type t_N3 { }
+N0 {2a} (t_N0) .
+N1 {1a, 2f, 1o} (t_N1) .
+N2 {3a, 2f, 1o} (t_N2) .
+O3 {} (t_O3) .
+N3 {} (t_N3) .
+
+N0 - N1 .
+N0 - N2 .
+N1 - N0 .
+N1 - N2 .
+N2 - O3 .
+```
+
+Now write the model for this request.
+Request: Filter. Compartment `inp` holds 4 `a`, 6 `b` and 5 `c`. Build a filter so that when the system halts, compartment `out` holds exactly 6 `b` and 5 `c` and no `a`, and the `a` objects have been removed from the system entirely (`inp` holds no `a` either).
+Output dialect: kpl

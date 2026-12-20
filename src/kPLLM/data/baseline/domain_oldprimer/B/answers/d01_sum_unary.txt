@@ -1,0 +1,16 @@
+```kpl
+type Counter {
+  a -> s .
+}
+
+type Collector {
+  s -> {} .
+}
+
+in1 { 3a } (Counter) .
+in2 { 4a } (Counter) .
+out { } (Collector) .
+
+in1 - out .
+in2 - out .
+```

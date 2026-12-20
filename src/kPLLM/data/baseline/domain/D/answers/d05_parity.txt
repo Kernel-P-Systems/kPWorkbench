@@ -1,0 +1,35 @@
+type In {
+  max {
+    a -> a (Check).
+  }
+}
+
+type Check {
+  max {
+    2a -> p.
+  }
+  choice {
+    !a : p -> even (Out).
+    =a : p -> odd (Out).
+  }
+  max {
+    p -> .
+  }
+}
+
+type Out {
+}
+
+in1 {11a} (In).
+check1 {} (Check).
+r1 {} (Out).
+
+in1 - check1.
+check1 - r1.
+
+in2 {8a} (In).
+check2 {} (Check).
+r2 {} (Out).
+
+in2 - check2.
+check2 - r2.

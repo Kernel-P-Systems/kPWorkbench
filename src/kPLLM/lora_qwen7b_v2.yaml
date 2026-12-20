@@ -1,0 +1,35 @@
+model: "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit"
+train: true
+fine_tune_type: lora
+optimizer: adamw
+data: "data/mlx_v2"
+seed: 42
+
+# gradients stop below the first adapted layer, so fewer layers = shorter backward pass
+num_layers: 16
+batch_size: 2
+grad_accumulation_steps: 4
+# iters counts batches of 2: 2400 x 2 = 1.4 epochs of 3382 = 600 updates (v1 was best after ~0.95 epochs)
+iters: 2400
+val_batches: -1
+learning_rate: 0.00002
+max_seq_length: 4608
+grad_checkpoint: true
+mask_prompt: true
+
+steps_per_report: 20
+steps_per_eval: 400
+save_every: 400
+adapter_path: "adapters/qwen25-coder-7b-kp-v2"
+
+# mlx-lm multiplies the LoRA output by scale directly (not alpha/rank)
+lora_parameters:
+  rank: 16
+  scale: 20.0
+  dropout: 0.05
+
+# the schedule counts optimizer updates: 30 warmup + 570 cosine = 600
+lr_schedule:
+  name: cosine_decay
+  warmup: 30
+  arguments: [0.00002, 570, 0.000001]

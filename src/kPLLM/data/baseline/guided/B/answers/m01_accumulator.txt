@@ -1,0 +1,21 @@
+```
+type S {
+  max {
+    a -> a (Acc) .
+  }
+}
+type Acc {
+  max {
+    3a -> b .
+  }
+}
+
+s1 {2a} (S) .
+s2 {3a} (S) .
+s3 {4a} (S) .
+acc {} (Acc) .
+
+s1 - acc .
+s2 - acc .
+s3 - acc .
+```

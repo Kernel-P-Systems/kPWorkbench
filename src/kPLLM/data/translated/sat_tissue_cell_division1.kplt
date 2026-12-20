@@ -1,0 +1,40 @@
+/* Translated from sat_tissue_cell_division1.pli: SAT by a tissue P system with cell division, q supplied late to cell 1 (n=2 variables, m=2 clauses, unsatisfiable) */
+#define n = 2, m = 2
+
+type Env { }
+
+type C1 {
+    max {
+        e_$i$ -> e_$i+1$ . : 1 <= i <= 3*n+n*m+2*m
+        e_$3*n+n*m+2*m+1$ -> e_$3*n+n*m+2*m+2$, q .
+        e_$3*n+n*m+2*m+2$ -> e_$3*n+n*m+2*m+3$ .
+        ok, q, yes -> yes (Env) .
+        e_$3*n+n*m+2*m+3$, q, no -> no (Env) .
+    }
+}
+
+type W {
+    choice {
+        a_$i$ -> [T_$i$] [F_$i$] . : 1 <= i <= n
+    }
+    max {
+        b_$i$ -> b_$i+1$ . : n+1 <= i <= 3*n+m
+        d_$i$ -> d_$i+1$ . : n+1 <= i <= 3*n+n*m+m
+        c_$n+1$, T_$i$ -> c_$n+1$, T_$i$_1 . : 1 <= i <= n
+        c_$n+1$, F_$i$ -> c_$n+1$, F_$i$_1 . : 1 <= i <= n
+        T_$i$_$j$ -> t_$i$, T_$i$_$j+1$ . : 1 <= i <= n, 1 <= j <= m
+        F_$i$_$j$ -> f_$i$, F_$i$_$j+1$ . : 1 <= i <= n, 1 <= j <= m
+        b_$3*n+m+1$, t_$i$, s_$i$_$j$ -> b_$3*n+m+1$, r_$j$ . : 1 <= i <= n, 1 <= j <= m
+        b_$3*n+m+1$, f_$i$, sp_$i$_$j$ -> b_$3*n+m+1$, r_$j$ . : 1 <= i <= n, 1 <= j <= m
+        d_$3*n+n*m+m+j$, r_$j$ -> d_$3*n+n*m+m+j+1$ . : 1 <= j <= m
+        d_$3*n+n*m+2*m+1$ -> ok (C1) .
+    }
+}
+
+env {} (Env) .
+c1 {yes, no, e_1} (C1) .
+w {@a_$i$:1<=i<=n@, @b_$i$:n+1<=i<=n+1@, @c_$i$:n+1<=i<=n+1@, @d_$i$:n+1<=i<=n+1@, s_1_1, sp_1_2} (W) .
+
+env - c1 .
+env - w .
+c1 - w .

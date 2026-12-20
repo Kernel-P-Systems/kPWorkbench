@@ -1,0 +1,19 @@
+```
+type P {
+  max {
+    t -> t (Q) .
+  }
+}
+type Q {
+  max {
+    t -> u (R) .
+  }
+}
+type R {}
+
+p {4t} (P) .
+q {} (Q) .
+r {} (R) .
+
+p - q - r .
+```

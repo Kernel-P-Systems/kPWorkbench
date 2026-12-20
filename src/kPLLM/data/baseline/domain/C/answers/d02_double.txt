@@ -1,0 +1,15 @@
+```
+type Source {
+  max {
+    x -> x (Dest), x (Dest) .
+  }
+}
+
+type Dest {
+}
+
+src {5x} (Source) .
+dst {} (Dest) .
+
+src - dst .
+```

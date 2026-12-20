@@ -1,0 +1,20 @@
+```kpl
+type Counter1 {
+  a, b -> m (Out) .
+}
+
+type Counter2 {
+  a, b -> {} .
+}
+
+type Out {
+  m -> {} .
+}
+
+in1 { 5a } (Counter1) .
+in2 { 3b } (Counter2) .
+out { } (Out) .
+
+in1 - out .
+in2 - out .
+```

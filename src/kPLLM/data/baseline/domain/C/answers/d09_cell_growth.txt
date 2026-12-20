@@ -1,0 +1,9 @@
+```
+type Cell {
+  max {
+    g -> g, g .
+  }
+}
+
+cell {1g} (Cell) .
+```

@@ -1,0 +1,8 @@
+/* Translated from Example1_HelloWorld.pli: one membrane where a becomes b or c non-deterministically */
+type M1 {
+	max {
+		a -> c .
+		a -> b .
+	}
+}
+m1 {a} (M1) .

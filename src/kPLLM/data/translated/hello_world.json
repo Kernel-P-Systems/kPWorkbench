@@ -1,0 +1,1 @@
+{"source": "mecosim/002 - Hello World/Example1_HelloWorld.pli", "license": "unspecified", "fidelity": "faithful", "notes": "Single membrane becomes one instance of type M1; the two competing rules a -> c and a -> b are put in one max block. The simulator deterministically picks the first rule, so only the c outcome is observed.", "steps_checked": 3}

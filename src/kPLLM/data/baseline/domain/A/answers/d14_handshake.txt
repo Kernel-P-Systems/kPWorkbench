@@ -1,0 +1,16 @@
+```
+type ClientType {
+	choice {
+		=connect : connect -> - (ServerType) .
+	}
+	choice {
+		=hello : hello -> hello (ServerType) .
+	}
+}
+
+type ServerType {
+}
+
+c {connect, hello} (ClientType) .
+s {} (ServerType) .
+```

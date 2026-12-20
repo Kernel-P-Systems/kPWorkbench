@@ -1,0 +1,38 @@
+```
+<snpSystem type="standard" outputNeuron="out">
+  <alphabet>
+    <spike symbol="a" />
+  </alphabet>
+  <neurons>
+    <neuron id="root" initialSpikes="1">
+      <rules>
+        <rule id="r1" regex="a+" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="n1_1" initialSpikes="0">
+      <rules>
+        <rule id="r1" regex="a+" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="n1_2" initialSpikes="0">
+      <rules>
+        <rule id="r1" regex="a+" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="n2_1" initialSpikes="0" />
+    <neuron id="n2_2" initialSpikes="0" />
+    <neuron id="n2_3" initialSpikes="0" />
+    <neuron id="n2_4" initialSpikes="0" />
+    <neuron id="out" initialSpikes="0" />
+  </neurons>
+  <synapses>
+    <synapse source="root" target="n1_1" />
+    <synapse source="root" target="n1_2" />
+    <synapse source="n1_1" target="n2_1" />
+    <synapse source="n1_1" target="n2_2" />
+    <synapse source="n1_1" target="n2_3" />
+    <synapse source="n1_2" target="n2_4" />
+    <synapse source="n2_1" target="out" />
+  </synapses>
+</snpSystem>
+```

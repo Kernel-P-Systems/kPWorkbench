@@ -1,0 +1,12 @@
+```
+#define n=4
+
+type K {
+  choice {
+    2u -> p.
+    u -> u.
+  }
+}
+
+k$i$ {@$i$u@} (K). : 1<=i<=n
+```

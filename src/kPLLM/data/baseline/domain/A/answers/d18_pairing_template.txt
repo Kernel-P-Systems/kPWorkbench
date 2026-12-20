@@ -1,0 +1,11 @@
+```
+#define n = 4
+
+type KType {
+	max {
+		2u -> p .
+	}
+}
+
+k_$i$ {$i$u} (KType) . : 1<=i<=n
+```

@@ -1,0 +1,12 @@
+```kpl
+type Clock {
+  go -> tick (Log) .
+}
+
+type Log {}
+
+clk {5go} (Clock) .
+log {} (Log) .
+
+clk - log .
+```

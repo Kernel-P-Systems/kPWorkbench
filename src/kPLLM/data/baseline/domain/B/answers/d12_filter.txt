@@ -1,0 +1,13 @@
+```kpl
+type Filter {
+  b, c -> b, c (Out) .
+  !a : done -> done .
+}
+
+type Out {}
+
+inp {4a, 6b, 5c} (Filter) .
+out {} (Out) .
+
+inp - out .
+```

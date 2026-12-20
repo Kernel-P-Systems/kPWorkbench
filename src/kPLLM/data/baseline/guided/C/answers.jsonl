@@ -1,0 +1,20 @@
+{"id": "e01_transfer", "code": "type Source {\n  max {\n    a -> b (Dest) .\n  }\n}\n\ntype Dest {\n}\n\nsrc {5a} (Source) .\ndst {} (Dest) .\n\nsrc - dst ."}
+{"id": "e02_merge_pairs", "code": "type Merge {\n  max {\n    2a -> c .\n  }\n}\n\nm {7a} (Merge) ."}
+{"id": "e03_relay_chain", "code": "type P {\n  max {\n    t -> t (Q) .\n  }\n}\n\ntype Q {\n  max {\n    t -> u (R) .\n  }\n}\n\ntype R {\n}\n\np {4t} (P) .\nq {} (Q) .\nr {} (R) .\n\np - q - r ."}
+{"id": "e04_guard", "code": "type G {\n  max {\n    >=3a : 3a -> c .\n  }\n}\n\ng1 {2a} (G) .\ng2 {7a} (G) ."}
+{"id": "e05_dissolve", "code": "type D {\n  a -> # .\n}\n\ntype E {\n}\n\nd {a} (D) .\ne {} (E) .\n\nd - e ."}
+{"id": "e06_link_creation", "code": "type P {\n  a -> - (Q) .\n}\n\ntype Q {\n}\n\np {a} (P) .\nq {} (Q) ."}
+{"id": "e07_choice_exclusive", "code": "type K {\n  choice {\n    =a : a -> x .\n    =2a : 2a -> y .\n    =3a : 3a -> z .\n  }\n}\n\nk1 {a} (K) .\nk2 {2a} (K) .\nk3 {3a} (K) ."}
+{"id": "e08_division", "code": "type X {\n  a -> [b] (X) [c] (X) .\n}\n\nx {a} (X) ."}
+{"id": "e09_link_destruction", "code": "type P {\n  a -> \\- (Q) .\n}\n\ntype Q {\n}\n\np {a} (P) .\nq {} (Q) .\n\np - q ."}
+{"id": "m01_accumulator", "code": "type S {\n  max {\n    a -> a (Acc) .\n  }\n}\n\ntype Acc {\n  max {\n    3a -> b .\n  }\n}\n\ns1 {2a} (S) .\ns2 {3a} (S) .\ns3 {4a} (S) .\nacc {} (Acc) .\n\ns1 - acc .\ns2 - acc .\ns3 - acc ."}
+{"id": "m02_tree_broadcast", "code": "type L0 {\n  max {\n    m -> m (L1) .\n  }\n}\n\ntype L1 {\n  max {\n    m -> m (L2) .\n  }\n}\n\ntype L2 {\n}\n\nr {6m} (L0) .\na1 {} (L1) .\na2 {} (L1) .\nl1 {} (L2) .\nl2 {} (L2) .\nl3 {} (L2) .\nl4 {} (L2) .\n\nr - a1 .\nr - a2 .\na1 - l1 .\na1 - l2 .\na2 - l3 .\na2 - l4 ."}
+{"id": "m03_parity", "code": "type P {\n  max {\n    2a -> {} .\n  }\n  max {\n    =a : a -> odd .\n  }\n}\n\np {7a} (P) .\nq {6a} (P) ."}
+{"id": "m04_mixer", "code": "type PA {\n  max {\n    a -> a (Mix) .\n  }\n}\n\ntype PB {\n  max {\n    b -> b (Mix) .\n  }\n}\n\ntype Mix {\n  max {\n    a, b -> c .\n  }\n}\n\npa {6a} (PA) .\npb {3b} (PB) .\nmix {} (Mix) .\n\npa - mix .\npb - mix ."}
+{"id": "m05_threshold_alarm", "code": "type T {\n  max {\n    >=10x : 10x -> alarm (Mon) .\n  }\n}\n\ntype Mon {\n}\n\nt {12x} (T) .\nmon {} (Mon) .\n\nt - mon ."}
+{"id": "h01_template_chain", "code": "#define n = 5\n\ntype T {\n  max {\n    a_$i$ -> a_$i+1$ . : 1<=i<n\n  }\n}\n\ns {a_1} (T) ."}
+{"id": "h02_template_chain_cells", "code": "#define n = 4\n\ntype Cell {\n  max {\n    x -> y .\n  }\n}\n\nc$i$ {x} (Cell) . : 1<=i<=n\n\nc$i$ - c$i+1$ . : 1<=i<n"}
+{"id": "h03_template_transpose", "code": "#define n = 3\n\ntype M {\n  max {\n    x_$i$_$j$ -> y_$j$_$i$ . : 1<=i<=n, 1<=j<=n\n  }\n}\n\nm {@x_$i$_$j$:1<=i<=n,1<=j<=n@} (M) ."}
+{"id": "h04_template_guard_family", "code": "#define n = 3\n\ntype W {\n  choice {\n    =$i$a : $i$a -> r_$i$ . : 1<=i<=n\n  }\n}\n\nw1 {a} (W) .\nw2 {2a} (W) .\nw3 {3a} (W) ."}
+{"id": "h05_template_collector", "code": "#define n = 5\n\ntype Cell {\n  max {\n    a -> a (Col) .\n  }\n}\n\ntype Col {\n  max {\n    $n$a -> done .\n  }\n}\n\nc$i$ {a} (Cell) . : 1<=i<=n\n\ncol {} (Col) .\n\nc$i$ - col . : 1<=i<=n"}
+{"id": "h06_job_ack", "code": "type Pr {\n  max {\n    job -> job (Wk) .\n  }\n}\n\ntype Wk {\n  max {\n    job -> done, ack (Pr) .\n  }\n}\n\npr {3job} (Pr) .\nw {} (Wk) .\n\npr - w ."}

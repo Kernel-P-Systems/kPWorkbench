@@ -1,0 +1,9 @@
+/* Translated from graph.pli: each possible edge es_i_j non-deterministically becomes edge e_i_j or disappears, generating all graphs on n nodes */
+#define n = 4
+type G {
+	max {
+		a_$i$, a_$j$, es_$i$_$j$ -> a_$i$, a_$j$, e_$i$_$j$ . : 1<=i<=n, 1<=j<=n, i<j
+		a_$i$, a_$j$, es_$i$_$j$ -> a_$i$, a_$j$ . : 1<=i<=n, 1<=j<=n, i<j
+	}
+}
+g {@a_$i$ : 1<=i<=n@, @es_$i$_$j$ : 1<=i<=n, 1<=j<=n, i<j@} (G) .

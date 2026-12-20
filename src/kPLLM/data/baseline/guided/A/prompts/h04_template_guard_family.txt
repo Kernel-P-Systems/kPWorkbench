@@ -1,0 +1,287 @@
+You write kP-Lingua models for kernel P systems from user requests.
+
+Language reference:
+# kP-Lingua primer
+
+kP-Lingua describes a kernel P (kP) system: a set of typed compartments (membranes) holding multisets of objects, rewriting rules, and links between compartments.
+
+## Statements
+
+A kP-Lingua file is a sequence of three statement kinds.
+
+1. Type definition: `type T { ...rules... }`. A type holds the rules shared by every compartment instance of that type. `type T {}` is a type without rules.
+2. Instance: `name {multiset} (T) .` creates a compartment `name` of type `T` with an initial multiset. `{}` is the empty multiset. Several instances may be comma-separated before the final `.`.
+3. Link: `a - b .` connects instances (chains like `a - b - c .` are allowed). `* (T)` as an operand stands for every instance of type `T`. An operand may also declare an instance inline: `NC1 - NC3 {} (C3) .`
+
+## Multisets
+
+Objects are identifiers; a multiplicity prefix is an integer: `3a` means three copies of `a`. Elements are comma-separated: `a, 2b, c`. In targeted positions on a rule's right-hand side, `{a, b} (T)` or `a (T)` sends objects to a linked compartment of type `T`; without a target the objects stay in the compartment.
+
+## Rules and execution strategies
+
+A rule is `[guard :] lhs -> rhs .`
+
+Right-hand sides:
+- `{}` empty (objects consumed)
+- `a, 2b (T), c` multisets, optionally targeted
+- `[x, y] (T) [z] (T)` membrane division into several new compartments
+- `#` dissolution of the compartment
+- `- (T)` creates a link to type `T`, `\- (T)` destroys it
+
+Guards are relational operators (`=`, `>=`, `<=`, `>`, `<`, `!=`) followed by a multiset, e.g. `>=3a`, `=b & <c`; `!a` means `a` is absent. Operands combine with `&` (and) and `|` (or); parentheses group.
+
+A type's rules are grouped into execution strategy blocks, applied in order:
+- plain rules (no block): sequence, applied one after another
+- `choice { ... }`: one applicable rule is chosen non-deterministically
+- `max { ... }`: applicable rules are applied maximally in parallel
+- `arbitrary { ... }`: any number of applicable rules is applied
+
+## Simulation semantics (kpw)
+
+- In one step each compartment applies its blocks in the order written, and each block sees the changes made by the blocks before it. Objects sent to other compartments arrive at the end of the step.
+- Plain rules (outside any block) are each applied at most once per step, in order. A plain rule that is not applicable also stops the plain rules after it, so wrap rules that must work independently in `max` or `choice` blocks.
+- `max` re-checks the guard after every application: `>=3a : 3a -> c` on 7 `a` gives 2 `c` and 1 `a`. `choice` applies one applicable rule once per step.
+- A rule whose target is a type picks a random linked compartment of that type each time it is applied. Use distinct types when delivery must be deterministic. `Seed=N` with N>0 makes a run reproducible; `Seed=0` is random.
+- A right-hand side may mix kept and targeted objects: `done, ack (Pr)` keeps `done` and sends `ack` to type `Pr`. Link creation `- (T)`, link destruction `\- (T)`, dissolution `#` and division must be the whole right-hand side.
+- Multisets are comma-separated on both sides of a rule: `a, b -> c`, never `a b -> c`.
+- Dissolution removes the compartment's links and discards its remaining objects; they are not passed to a parent.
+- Division `a -> [b][c] .` replaces the compartment by two new compartments of the same type, unnamed, each receiving a copy of the objects left unconsumed plus its own products. Division ends that compartment's step: only the blocks written before the division block run in that step.
+
+## Comments
+
+`/* ... */` and `// ...`.
+
+## Template extension (`.kplt`)
+
+A `.kplt` file is kP-Lingua with a preprocessing layer that expands to plain `.kpl`.
+- `#define n = 10, m = 2` declares integer constants (comma or space separated).
+- `$expr$` inside an identifier or multiplicity is replaced by the value of an integer expression over the constants and index variables, e.g. `a_$i+1$`, `=$k*100+1$a`.
+- A trailing `: 1<=i<=n, 1<=j<=n, i<j` after a rule, instance, or link repeats it for every index combination satisfying the constraints.
+- `@a_$i$:0<=i<=bits@` inside a multiset expands to the multiset `a_0, a_1, ..., a_bits`.
+- Layout pitfalls: everything after a rule's `: range` to the end of the line is read as the range, so put each indexed rule on its own line and never write `max { a_$i$ -> b . : 1<=i<=n }` on one line. An instance line can contain `@...@` iterators and plain objects, but not a `$expr$` index next to an iterator; use a second iterator for those objects.
+- `.kpl` is the fully expanded form: no `#define`, no `$...$`, no index constraints.
+
+
+Rules:
+- Reply with exactly one fenced code block holding the complete model, and nothing else.
+- Write plain kP-Lingua (.kpl) unless the request asks for a parameterised template; then use the template extension (.kplt).
+- Do not use #include.
+- A model needs type definitions, at least one instance with an initial multiset, and links between instances that must communicate.
+- Follow the style of the examples. Do not invent syntax that is in neither the reference nor the examples.
+
+=====
+
+Example 1 request: Write a kP-Lingua template (kplt) with `#define n = 10, s = 12`: a type Main with two choice blocks and a type Output, and instances main {a} (Main) linked to output {step} (Output). Main block 1: `= $s$x : a -> {yes, halt} (Output)` and `> $s$x : a -> #`, both with the index constraint 1<i<2; block 2: `!r_$i$ : a -> [a, r_$i$][$i*2+1$x, a, r_$i$]` for 1<=i<=n. Output (plain rules): `step -> 2step` and `!yes : 9step -> no, halt`.
+Example 1 model (kplt):
+```
+#define n=10, s=12
+
+type Main {
+  choice {
+	 = $s$x: a -> {yes, halt} (Output) . : 1<i<2
+	 > $s$x: a -> # . : 1<i<2
+  }
+  choice {
+	 !r_$i$: a -> [a, r_$i$][$i*2+1$x, a, r_$i$] . : 1<=i<=n
+  }
+
+}
+type Output {
+  step -> 2step.
+  !yes: 9step -> no, halt .
+}
+
+main {a} (Main) - output {step} (Output).
+```
+
+Example 2 request: Write a kP-Lingua template (constants n=3, L=9, K=19) for a tissue-style 3-colourability checker of the triangle graph: types E (empty), C1 (control, timer a_i up to a_K, objects b, ok, S, N, yes, no) and W (workspace that divides into colourings, nodes 1..n, edges A_i_j for i<j, witness e, timer z_i up to z_L). Instances env (E), c1 {a_1, b, yes, no} (C1), w {A_1, A_2, A_3, A_1_2, A_1_3, A_2_3, e, z_1} (W); links c1 - env and c1 - w.
+Example 2 model (kplt):
+```
+/* Translated from tricolor_tissue.pli: tissue P system with cell division deciding 3-colourability of the triangle graph on 3 nodes */
+// W = workspace cell (cell 2) that divides into all colourings, C1 = control cell (cell 1), E = environment.
+// Colour of node i is R_i, G_i or B_i; A_i_j is an edge, a conflicting edge produces bb which cancels the witness e.
+#define n = 3, L = 9, K = 19
+
+type E { }
+
+type C1 {
+	// timer: a_$K$ is reached after every workspace cell had time to report
+	max {
+		a_$i$ -> a_$i+1$ . : 1<=i<=K-1
+	}
+	max {
+		b, ok -> S .
+	}
+	max {
+		S, yes -> yes (E) .
+	}
+	max {
+		b, a_$K$ -> N . : K<=i<=K
+	}
+	max {
+		N, no -> no (E) .
+	}
+}
+
+type W {
+	// node i gets red, or not red and then green or blue
+	choice {
+		A_$i$ -> [R_$i$][T_$i$] . : 1<=i<=n
+		T_$i$ -> [G_$i$][B_$i$] . : 1<=i<=n
+	}
+	// each edge is tested for every colour (r10-r12 of the original merged into one step)
+	max {
+		A_$i$_$j$ -> R_$i$_$j$, G_$i$_$j$, B_$i$_$j$ . : 1<=i<=n, 1<=j<=n, i<j
+	}
+	// a node of colour c forbids colour c for its neighbour
+	max {
+		>=R_$i$ : R_$i$_$j$ -> noR_$j$ . : 1<=i<=n, 1<=j<=n, i<j
+		>=G_$i$ : G_$i$_$j$ -> noG_$j$ . : 1<=i<=n, 1<=j<=n, i<j
+		>=B_$i$ : B_$i$_$j$ -> noB_$j$ . : 1<=i<=n, 1<=j<=n, i<j
+	}
+	// a forbidden colour that is used gives a bad edge
+	max {
+		noR_$j$, R_$j$ -> bb . : 1<=j<=n
+		noG_$j$, G_$j$ -> bb . : 1<=j<=n
+		noB_$j$, B_$j$ -> bb . : 1<=j<=n
+	}
+	max {
+		e, bb -> {} .
+	}
+	max {
+		z_$i$ -> z_$i+1$ . : 1<=i<=L-1
+	}
+	// the witness e survived: this is a proper colouring
+	max {
+		e, z_$L$ -> ok (C1) . : L<=i<=L
+	}
+}
+
+env {} (E) .
+c1 {a_1, b, yes, no} (C1) .
+w {A_1, A_2, A_3, A_1_2, A_1_3, A_2_3, e, z_1} (W) .
+
+c1 - env .
+c1 - w .
+```
+
+Example 3 request: Write a kP-Lingua model of a spiking neural P system sub module with spikes (a) and antispikes (A): neurons li, li1..li6, r, lj, lk as types t_li..., all with the annihilation rule `>=1a & >=1A : 1a, 1A -> {}` in a max block plus a choice block as given; li {1a}, r {1a}, others empty; links li-li1, li-li2, li1-li3, li1-li4, li2-r, li3-li5, li3-li6, li4-li5, li4-li6, r-li5, r-li6, li5-lj, li6-lk. Choice rules: t_li `=1a` -> 1a to t_li1 and t_li2; t_li1 and t_li3 and t_li4 `=1a` -> 1a to each of the next two (t_li3,t_li4 resp. t_li5,t_li6); t_li2 `=1a` -> 1A to t_r; t_r `=1A` -> 1a to t_li5 and t_li6; t_li5: 1a deleted, 2a -> 1a to t_lj, 3a deleted; t_li6: 1a and 2a deleted, 3a -> 1a to t_lk; t_lj, t_lk no choice rules.
+Example 3 model (kpl):
+```
+type t_li {
+    max {
+        >=1a & >=1A : 1a, 1A -> .
+    }
+    choice {
+        =1a : 1a -> 1a (t_li1), 1a (t_li2) .
+    }
+}
+
+type t_li1 {
+    max {
+        >=1a & >=1A : 1a, 1A -> .
+    }
+    choice {
+        =1a : 1a -> 1a (t_li3), 1a (t_li4) .
+    }
+}
+
+type t_li2 {
+    max {
+        >=1a & >=1A : 1a, 1A -> .
+    }
+    choice {
+        =1a : 1a -> 1A (t_r) .
+    }
+}
+
+type t_li3 {
+    max {
+        >=1a & >=1A : 1a, 1A -> .
+    }
+    choice {
+        =1a : 1a -> 1a (t_li5), 1a (t_li6) .
+    }
+}
+
+type t_li4 {
+    max {
+        >=1a & >=1A : 1a, 1A -> .
+    }
+    choice {
+        =1a : 1a -> 1a (t_li5), 1a (t_li6) .
+    }
+}
+
+type t_r {
+    max {
+        >=1a & >=1A : 1a, 1A -> .
+    }
+    choice {
+        =1A : 1A -> 1a (t_li5), 1a (t_li6) .
+    }
+}
+
+type t_li5 {
+    max {
+        >=1a & >=1A : 1a, 1A -> .
+    }
+    choice {
+        =1a : 1a -> .
+        =2a : 2a -> 1a (t_lj) .
+        =3a : 3a -> .
+    }
+}
+
+type t_li6 {
+    max {
+        >=1a & >=1A : 1a, 1A -> .
+    }
+    choice {
+        =1a : 1a -> .
+        =2a : 2a -> .
+        =3a : 3a -> 1a (t_lk) .
+    }
+}
+
+type t_lj {
+    max {
+        >=1a & >=1A : 1a, 1A -> .
+    }
+}
+
+type t_lk {
+    max {
+        >=1a & >=1A : 1a, 1A -> .
+    }
+}
+
+li {1a} (t_li) .
+li1 {} (t_li1) .
+li2 {} (t_li2) .
+li3 {} (t_li3) .
+li4 {} (t_li4) .
+r {1a} (t_r) .
+li5 {} (t_li5) .
+li6 {} (t_li6) .
+lj {} (t_lj) .
+lk {} (t_lk) .
+
+li - li1 .
+li - li2 .
+li1 - li3 .
+li1 - li4 .
+li2 - r .
+li3 - li5 .
+li3 - li6 .
+li4 - li5 .
+li4 - li6 .
+r - li5 .
+r - li6 .
+li5 - lj .
+li6 - lk .
+```
+
+Now write the model for this request.
+Request: Write a .kplt template with `#define n = 3`. Type W has one choice block with the guarded rule family: for every i from 1 to n, guard `=i a` (exactly i copies of `a`) and rule `i a -> r_i` (so r_1, r_2, r_3). Create three unlinked compartments of type W: `w1` holding a, `w2` holding 2a and `w3` holding 3a.
+Output dialect: kplt

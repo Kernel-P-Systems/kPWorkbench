@@ -1,0 +1,36 @@
+/* Translated from sat_cell_division2.pli: confluent cell-like SAT solver (Zandron et al.) with the formula hard-coded in rules, (x1 or not x2) and (x2) */
+#define n = 2, m = 2
+
+type Env {}
+
+type Skin {
+	max {
+		c_$k$ -> c_$k+1$ . : 0 <= k <= n+2*m+3
+	}
+	choice { <pos & <neg : c_$n+2*m+4$ -> no (Env), neg . }
+	choice { <pos & <neg : yes -> yes (Env), pos . }
+}
+
+type Cell {
+	max {
+		Z_$k$ -> Z_$k+1$ . : 0 <= k <= n-2
+		Z_$n-1$ -> Z_$n$, W_1 .
+		<pos & <neg : Z_$n$ -> pos .
+		>=pos : t_1 -> r_1 .
+		>=pos : f_2 -> r_1 .
+		>=pos : t_2 -> r_2 .
+		pos, r_1 -> neg, rf .
+		neg, rf -> pos, r_0 .
+		>=neg : r_$k$ -> r_$k-1$ . : 1 <= k <= m
+		>=neg : W_$k$ -> W_$k+1$ . : 1 <= k <= m
+		>=pos : W_$m+1$ -> yes (Skin) .
+	}
+	choice {
+		a_$i$ -> [t_$i$][f_$i$] . : 1 <= i <= n
+	}
+}
+
+env {} (Env) .
+m1 {c_0} (Skin) .
+m2 {a_1, a_2, Z_0} (Cell) .
+env - m1 - m2 .

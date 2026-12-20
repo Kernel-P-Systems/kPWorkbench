@@ -1,0 +1,19 @@
+```
+#define n = 5
+
+type Cell {
+  max {
+    a -> a (Col) .
+  }
+}
+
+type Col {
+  5a -> done .
+}
+
+c$i$ {a} (Cell) . : 1<=i<=n
+
+col {} (Col) .
+
+c$i$ - col . : 1<=i<=n
+```

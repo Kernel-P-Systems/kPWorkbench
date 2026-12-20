@@ -1,0 +1,15 @@
+```
+type Clk {
+  choice {
+    >=go: go -> tick (Log).
+  }
+}
+
+type Log {
+}
+
+clk {5go} (Clk).
+log {} (Log).
+
+clk - log.
+```

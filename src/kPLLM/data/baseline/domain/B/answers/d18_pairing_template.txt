@@ -1,0 +1,10 @@
+```kplt
+#define n = 4
+
+type Pair {
+  2u -> p .
+}
+
+k_$i$ {@u : 1<=j<=i@} (Pair) .
+  : 1<=i<=n
+```

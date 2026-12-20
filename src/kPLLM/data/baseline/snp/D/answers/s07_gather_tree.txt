@@ -1,0 +1,63 @@
+```
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<snpSystem type="standard" outputNeuron="root">
+  <alphabet>
+    <spike symbol="a" />
+  </alphabet>
+  <neurons>
+    <neuron id="l1" initialSpikes="1">
+      <rules>
+        <rule id="r1" regex="a" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="l2" initialSpikes="2">
+      <rules>
+        <rule id="r1" regex="a" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r2" regex="aa" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="l3" initialSpikes="3">
+      <rules>
+        <rule id="r1" regex="a" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r2" regex="aa" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r3" regex="aaa" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="l4" initialSpikes="4">
+      <rules>
+        <rule id="r1" regex="a" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r2" regex="aa" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r3" regex="aaa" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r4" regex="aaaa" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="p1" initialSpikes="0">
+      <rules>
+        <rule id="r1" regex="a" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r2" regex="aa" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r3" regex="aaa" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="p2" initialSpikes="0">
+      <rules>
+        <rule id="r1" regex="a" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r2" regex="aa" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r3" regex="aaa" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r4" regex="aaaa" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r5" regex="aaaaa" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r6" regex="aaaaaa" consumed="1" produced="1" delay="0" type="spiking" />
+        <rule id="r7" regex="aaaaaaa" consumed="1" produced="1" delay="0" type="spiking" />
+      </rules>
+    </neuron>
+    <neuron id="root" initialSpikes="0" />
+  </neurons>
+  <synapses>
+    <synapse source="l1" target="p1" />
+    <synapse source="l2" target="p1" />
+    <synapse source="l3" target="p2" />
+    <synapse source="l4" target="p2" />
+    <synapse source="p1" target="root" />
+    <synapse source="p2" target="root" />
+  </synapses>
+</snpSystem>
+```

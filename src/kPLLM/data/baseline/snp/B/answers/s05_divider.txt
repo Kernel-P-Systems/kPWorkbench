@@ -1,0 +1,12 @@
+```
+@model<spiking_psystems>
+
+def main()
+{
+    @mu = src, out;
+    @ms(src) = a*9;
+    @marcs = (src, out);
+
+    [a*3 --> a] 'src :: 0;
+}
+```

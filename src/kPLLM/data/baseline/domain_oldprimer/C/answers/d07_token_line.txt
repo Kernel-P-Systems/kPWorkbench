@@ -1,0 +1,23 @@
+```
+type W1 {
+  choice {
+    =token: token -> token (W2).
+  }
+}
+
+type W2 {
+  choice {
+    =token: token -> token (W3).
+  }
+}
+
+type W3 {
+}
+
+w1 {token} (W1).
+w2 {} (W2).
+w3 {} (W3).
+
+w1 - w2.
+w2 - w3.
+```

@@ -1,0 +1,17 @@
+```
+type InputType {
+	choice {
+		=a : a -> {} .
+		=b : b -> b (Output) .
+		=c : c -> c (Output) .
+	}
+}
+
+type OutputType {
+}
+
+inp {4a, 6b, 5c} (InputType) .
+out {} (OutputType) .
+
+inp - out .
+```

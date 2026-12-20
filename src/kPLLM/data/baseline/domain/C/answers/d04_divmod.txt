@@ -1,0 +1,9 @@
+```
+type Calc {
+  choice {
+    >=5a : 5a -> q, r, r .
+  }
+}
+
+calc {17a} (Calc) .
+```

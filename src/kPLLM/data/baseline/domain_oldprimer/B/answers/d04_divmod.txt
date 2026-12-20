@@ -1,0 +1,14 @@
+```kpl
+type Divmod {
+  5a -> 5a, r .
+  
+  choice {
+    a, a, a, a, a -> q .
+  }
+  
+  r -> {} .
+  q -> {} .
+}
+
+calc { 17a } (Divmod) .
+```

@@ -1,0 +1,17 @@
+```kpl
+type Input {
+  2a -> {} .
+  =a : a -> odd (Result) .
+  !a : {} -> even (Result) .
+}
+
+type Result {}
+
+in1 {11a} (Input) .
+in2 {8a} (Input) .
+r1 {} (Result) .
+r2 {} (Result) .
+
+in1 - r1 .
+in2 - r2 .
+```

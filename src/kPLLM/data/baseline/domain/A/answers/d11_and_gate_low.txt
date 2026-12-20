@@ -1,0 +1,25 @@
+```
+type InputType {
+	choice {
+		=hi : hi -> hi (Gate) .
+	}
+}
+
+type GateType {
+	choice {
+		=2hi : 2hi -> hi (Output) .
+	}
+}
+
+type OutputType {
+}
+
+in1 {hi} (InputType) .
+in2 {} (InputType) .
+gate {} (GateType) .
+out {} (OutputType) .
+
+in1 - gate .
+in2 - gate .
+gate - out .
+```

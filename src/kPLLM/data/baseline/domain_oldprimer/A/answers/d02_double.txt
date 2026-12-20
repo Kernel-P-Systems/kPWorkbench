@@ -1,0 +1,18 @@
+```
+type Src {
+  max {
+    x -> x (Dst).
+  }
+}
+
+type Dst {
+  max {
+    x -> 2y.
+  }
+}
+
+src {5x} (Src).
+dst {} (Dst).
+
+src - dst.
+```

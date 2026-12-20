@@ -1,0 +1,46 @@
+/* Translated from CDC(3)_SAT.pli: SAT solver with membrane division and communication rules, 2 variables and 2 clauses (x1 or not x2) and (not x1 or x2) */
+#define n = 2, m = 2, t = 6, u = 10
+
+type Env { }
+
+type M1 {
+	max {
+		go -> {E_0, E_1, rdy} (M2) .
+		x_$i$_$j$ -> e_$i$_$j$ (M2) . : 1<=i<=n, 1<=j<=m
+		nx_$i$_$j$ -> ne_$i$_$j$ (M2) . : 1<=i<=n, 1<=j<=m
+		f_$i$ -> f_$i+1$ . : 0<=i<=t-1
+		E_0, f_$t$, yes -> {E_0, f_$t$, yes} (Env) .
+		f_$t$, no -> {f_$t$, no} (Env) .
+	}
+}
+
+type M2 {
+	choice {
+		>=rdy : a_$i$ -> [T_$i$][F_$i$] . : 1<=i<=n
+	}
+	max {
+		W_$i$_$j$ -> E_$j+1$, T_$i$, e_$i$_$j$ . : 1<=i<=n, 1<=j<=m-1
+		NW_$i$_$j$ -> E_$j+1$, F_$i$, ne_$i$_$j$ . : 1<=i<=n, 1<=j<=m-1
+		W_$i$_$j$, E_0 -> E_0 (M1) . : 1<=i<=n, m<=j<=m
+		NW_$i$_$j$, E_0 -> E_0 (M1) . : 1<=i<=n, m<=j<=m
+	}
+	choice {
+		E_$j$, T_$i$, e_$i$_$j$ -> W_$i$_$j$ . : 1<=i<=n, 1<=j<=m
+		E_$j$, F_$i$, ne_$i$_$j$ -> NW_$i$_$j$ . : 1<=i<=n, 1<=j<=m
+	}
+}
+
+type M3 {
+	max {
+		fp_$i$ -> fp_$i+1$ . : 0<=i<=u-1
+		fp_$u$, no -> {fp_$u$, no} (M1) .
+	}
+}
+
+env {} (Env) .
+m1 {go, f_0, yes, x_1_1, nx_2_1, x_2_2, nx_1_2} (M1) .
+m2 {a_1, a_2} (M2) .
+m3 {fp_0, no} (M3) .
+
+env - m1 - m2 .
+m1 - m3 .

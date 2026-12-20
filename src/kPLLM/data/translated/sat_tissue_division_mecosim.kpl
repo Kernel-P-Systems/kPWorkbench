@@ -1,0 +1,50 @@
+/* Translated from Sat_tissue_division.pli: tissue P system with cell division deciding SAT for 2 variables and clauses (x1 | !x2) & (x2) */
+// Cell 1 = control cell (timer and answer), cell 2 = workspace cell that divides, Env = environment.
+// s_i_j / sp_i_j: variable i occurs positively / negated in clause j.
+
+type E { }
+
+type C1 {
+	max {
+		e_1 -> e_2 .
+		e_2 -> e_3 .
+		e_3 -> e_4 .
+		e_4 -> e_5 .
+		e_5 -> e_6 .
+		e_6 -> e_7 .
+		e_7 -> e_8 .
+	}
+	max {
+		>=win : e_8 -> yes (E) .
+		<win : e_8 -> no (E) .
+	}
+}
+
+type W {
+	// generate all truth assignments: each variable splits the cell into a true and a false copy
+	choice {
+		a_1 -> [T_1][F_1] .
+		a_2 -> [T_2][F_2] .
+	}
+	// clause j is satisfied if a true variable occurs positively or a false variable occurs negated
+	max {
+		T_1, s_1_1 -> T_1, r_1 .
+		F_1, sp_1_1 -> F_1, r_1 .
+		T_2, s_2_1 -> T_2, r_1 .
+		F_2, sp_2_1 -> F_2, r_1 .
+		T_1, s_1_2 -> T_1, r_2 .
+		F_1, sp_1_2 -> F_1, r_2 .
+		T_2, s_2_2 -> T_2, r_2 .
+		F_2, sp_2_2 -> F_2, r_2 .
+	}
+	// all clauses satisfied: report to the control cell
+	>=r_1 & >=r_2 : f -> win (C1) .
+}
+
+env {} (E) .
+c1 {e_1} (C1) .
+w {a_1, a_2, f, s_1_1, sp_2_1, s_2_2} (W) .
+
+c1 - env .
+c1 - w .
+w - env .

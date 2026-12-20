@@ -1,0 +1,25 @@
+```
+type In {
+  max {
+    hi -> hi (Gate).
+  }
+}
+
+type Gate {
+  choice {
+    =2hi: hi, hi -> hi (Out).
+  }
+}
+
+type Out {
+}
+
+in1 {hi} (In).
+in2 {} (In).
+gate {} (Gate).
+out {} (Out).
+
+in1 - gate.
+in2 - gate.
+gate - out.
+```

@@ -1,0 +1,4 @@
+anthropic>=0.40
+openai>=1.50
+pypdf>=4.0
+py7zr>=0.21  # optional: lets harvest.py read .7z archives

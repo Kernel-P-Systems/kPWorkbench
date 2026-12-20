@@ -1,0 +1,15 @@
+```kpl
+type Pool {
+  =3tok : 3tok -> tok (W1), tok (W1), tok (W1) .
+  =4tok : 4tok -> tok (W2), tok (W2), tok (W2), tok (W2) .
+}
+
+type W1 {}
+type W2 {}
+
+pool {7tok} (Pool) .
+w1 {} (W1) .
+w2 {} (W2) .
+
+pool - w1, w2 .
+```

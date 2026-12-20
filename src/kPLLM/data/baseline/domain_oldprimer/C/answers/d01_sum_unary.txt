@@ -1,0 +1,34 @@
+```
+type In1 {
+  max {
+    a -> a (Adder).
+  }
+}
+
+type In2 {
+  max {
+    a -> a (Adder).
+  }
+}
+
+type Adder {
+  max {
+    a -> a (Output).
+  }
+}
+
+type Output {
+  choice {
+    =7a: a -> 7s.
+  }
+}
+
+in1 {3a} (In1).
+in2 {4a} (In2).
+adder {} (Adder).
+out {} (Output).
+
+in1 - adder.
+in2 - adder.
+adder - out.
+```

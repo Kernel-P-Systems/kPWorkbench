@@ -1,0 +1,20 @@
+```
+type Pub {
+  choice {
+    m -> m (S1), m (S2) .
+  }
+}
+
+type S1 {
+}
+
+type S2 {
+}
+
+pub {4m} (Pub) .
+s1 {} (S1) .
+s2 {} (S2) .
+
+pub - s1 .
+pub - s2 .
+```

@@ -1,0 +1,17 @@
+type Forward {
+  token -> token (Relay).
+}
+
+type Relay {
+  token -> token (End).
+}
+
+type End {
+}
+
+w1 {token} (Forward).
+w2 {} (Relay).
+w3 {} (End).
+
+w1 - w2.
+w2 - w3.
